@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "product": "MotionSensor-PIR",
+  "variant": "STM32G070 V0.0.01",
+  "firmwareProvenance": {
+    "status": "BUILD_REFERENCE_ONLY",
+    "note": "Product repository contract 351D469A. No debug or flash readback in this test."
+  },
+  "sources": [
+    "user/application/pir/KAIconfig.h",
+    "user/application/pir/app.h",
+    "user/application/pir/db/cotab.h",
+    "user/middlewares/knx/tapko/kai_system/core/dev_mod/07B0/app_07B0.h",
+    "user/middlewares/knx/tapko/kai_system/core/inc/KnxRes_AddrTab7.h",
+    "user/middlewares/knx/tapko/kai_system/core/inc/KnxRes_AssoTab6.h",
+    "user/middlewares/knx/tapko/kai_system/core/inc/KnxRes_CoTab7.h",
+    "build/Release/SmartApp_Sensor_Pir_STM32G070.map"
+  ],
+  "tables": {
+    "adt": {
+      "address": "0x1002",
+      "capacityBytes": 1402,
+      "countOffset": 0,
+      "countSize": 2,
+      "countEndian": "big",
+      "entryOffset": 2,
+      "entrySize": 2,
+      "entryEndian": "big"
+    },
+    "ast": {
+      "address": "0x157C",
+      "capacityBytes": 2802,
+      "countOffset": 0,
+      "countSize": 2,
+      "countEndian": "big",
+      "entryOffset": 2,
+      "entrySize": 4,
+      "entryEndian": "big",
+      "indexOffset": 0,
+      "indexSize": 2,
+      "objectOffset": 2,
+      "objectSize": 2,
+      "semantics": "adtIndexObject"
+    },
+    "cot": {
+      "address": "0x206E",
+      "capacityBytes": 554,
+      "countOffset": 0,
+      "countSize": 2,
+      "countEndian": "big",
+      "entryOffset": 2,
+      "entrySize": 2,
+      "objectCount": 276,
+      "baseObject": 1
+    }
+  },
+  "pid5": {
+    "ownerObjects": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "loadedValues": [
+      1
+    ],
+    "unloadedValues": [
+      0
+    ],
+    "loadingValues": [
+      2
+    ],
+    "errorValues": [
+      3
+    ],
+    "unloadEvents": [
+      4
+    ],
+    "loadEvents": [
+      1,
+      2
+    ]
+  },
+  "parameterRegions": [
+    {
+      "label": "APP_Parameter",
+      "address": "0x2298",
+      "count": 4096
+    },
+    {
+      "label": "APP_Eeprom",
+      "address": "0x3298",
+      "count": 72
+    }
+  ],
+  "restart": {
+    "requiredAfterLoad": true,
+    "postRestartWaitMs": 3000,
+    "restoreRestartWaitMs": 3000
+  },
+  "power": {
+    "fixture": "COM14 serial relay",
+    "baud": 9600,
+    "onCommand": "R01ON;",
+    "offCommand": "R01OFF;",
+    "offSecondsMinimum": 30,
+    "startupWaitSeconds": 40
+  }
+}

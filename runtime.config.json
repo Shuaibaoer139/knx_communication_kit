@@ -1,0 +1,11 @@
+{
+  "javaExe": "D:\\knx_test_kit\\.tools\\jdk21\\jdk-21.0.13.0.2+1\\bin\\java.exe",
+  "calimeroRoot": "D:\\knx_test_kit\\.tools\\calimero-2.6",
+  "usbDevice": "auto",
+  "toolAddress": "1.0.65",
+  "groupMap": "profiles\\MotionSensor-PIR_GA.ets-import.zh-CN.xml",
+  "deviceNames": {
+    "1.1.1": "MotionSensor-PIR V0.0.01",
+    "1.0.65": "KNX USB Tool"
+  }
+}

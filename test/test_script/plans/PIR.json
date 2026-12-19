@@ -1,0 +1,38 @@
+{
+  "product": "MotionSensor-PIR",
+  "dut": "1.1.1",
+  "tool": "1.0.65",
+  "usb": "7660:0002",
+  "firmware": "dcbf4e0107f2227b0cab65afdc0003f0d8833ee0",
+  "referenceHex": "257AA85F1E43DA42EBA7C3C2E8A12B583AF1486248843B4481B2E7E89A2A7CBA",
+  "project": "2E4D5C6729B134F0AEA8DC9CB19A105E418BB1A1AD247E6BAD4DED03675FAC7C",
+  "parameters": "8C55B1946806E12ED254575E6091C3F2BDA075CF77ECE21A09FFCBF0ADD6CA53",
+  "tables": "C49269D188FB9046081AC14B881B89645806E58CAD17F70F6B62F2B33E5CC0B9",
+  "power": "already powered, relay untouched",
+  "heartbeat": "0/0/1",
+  "intervalToleranceMs": 500,
+  "timeoutSeconds": 105,
+  "cases": [
+    {
+      "id": "C-FULL",
+      "action": "full",
+      "value": 30
+    },
+    {
+      "id": "C-PARTIAL",
+      "action": "partial",
+      "value": 15
+    },
+    {
+      "id": "C-RESTORE",
+      "action": "partial",
+      "value": 30
+    },
+    {
+      "id": "C-SAME",
+      "action": "partial",
+      "value": 30
+    }
+  ],
+  "purpose": "Install requested project, test one P-2 change, restore immutable project, verify no-op. No power-cycle claim."
+}

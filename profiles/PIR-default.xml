@@ -1,0 +1,405 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Bindings app="M-0337_A-0081-00">
+  <Folder name="通用与内部传感器">
+    <CO id="1" dpt="1.001" bits="1" address="0/0/1" name="运行状态" />
+    <CO id="3" dpt="7.013" bits="16" address="0/0/2" name="亮度值" />
+    <CO id="3" dpt="9.004" bits="16" address="0/0/3" name="亮度值" />
+    <CO id="4" dpt="8.001" bits="16" address="0/0/4" name="亮度校准值[-500..500]" />
+    <CO id="5" dpt="9.001" bits="16" address="0/0/5" name="温度值" />
+    <CO id="6" dpt="1.005" bits="1" address="0/0/6" name="低温度报警" />
+    <CO id="7" dpt="1.005" bits="1" address="0/0/7" name="高温度报警" />
+    <CO id="8" dpt="9.007" bits="16" address="0/0/8" name="湿度值" />
+    <CO id="9" dpt="1.005" bits="1" address="0/0/9" name="低湿度报警" />
+    <CO id="10" dpt="1.005" bits="1" address="0/0/10" name="高湿度报警" />
+    <CO id="275" dpt="1.024" bits="1" address="0/0/11" name="夜间模式" />
+    <CO id="276" dpt="1.001" bits="1" address="0/0/12" name="LED 指示灯" />
+  </Folder>
+  <Folder name="逻辑与场景">
+    <CO id="83" dpt="17.001" bits="8" address="0/7/140" name="主场景触发" />
+  </Folder>
+  <Folder name="人体存在检测 1">
+    <CO id="148" dpt="1.001" bits="1" address="0/1/1" name="从机输入" />
+    <CO id="149" dpt="1.001" bits="1" ref="13" address="0/1/2" name="人体存在开始报文 A" />
+    <CO id="149" dpt="5.001" bits="8" address="0/1/3" name="人体存在开始报文 A" />
+    <CO id="149" dpt="5.010" bits="8" address="0/1/4" name="人体存在开始报文 A" />
+    <CO id="149" dpt="17.001" bits="8" address="0/1/5" name="人体存在开始报文 A" />
+    <CO id="149" dpt="20.102" bits="8" address="0/1/6" name="人体存在开始报文 A" />
+    <CO id="149" dpt="7.001" bits="16" address="0/1/7" name="人体存在开始报文 A" />
+    <CO id="149" dpt="9.001" bits="16" address="0/1/8" name="人体存在开始报文 A" />
+    <CO id="149" dpt="1.001" bits="1" ref="71" address="0/1/9" name="人体存在开始报文 A" />
+    <CO id="150" dpt="1.001" bits="1" address="0/1/10" name="人体存在开始报文 B" />
+    <CO id="150" dpt="5.001" bits="8" address="0/1/11" name="人体存在开始报文 B" />
+    <CO id="150" dpt="5.010" bits="8" address="0/1/12" name="人体存在开始报文 B" />
+    <CO id="150" dpt="17.001" bits="8" address="0/1/13" name="人体存在开始报文 B" />
+    <CO id="150" dpt="20.102" bits="8" address="0/1/14" name="人体存在开始报文 B" />
+    <CO id="150" dpt="7.001" bits="16" address="0/1/15" name="人体存在开始报文 B" />
+    <CO id="150" dpt="9.001" bits="16" address="0/1/16" name="人体存在开始报文 B" />
+    <CO id="151" dpt="1.001" bits="1" address="0/1/17" name="人体存在开始报文 C" />
+    <CO id="151" dpt="5.001" bits="8" address="0/1/18" name="人体存在开始报文 C" />
+    <CO id="151" dpt="5.010" bits="8" address="0/1/19" name="人体存在开始报文 C" />
+    <CO id="151" dpt="17.001" bits="8" address="0/1/20" name="人体存在开始报文 C" />
+    <CO id="151" dpt="20.102" bits="8" address="0/1/21" name="人体存在开始报文 C" />
+    <CO id="151" dpt="7.001" bits="16" address="0/1/22" name="人体存在开始报文 C" />
+    <CO id="151" dpt="9.001" bits="16" address="0/1/23" name="人体存在开始报文 C" />
+    <CO id="152" dpt="1.001" bits="1" address="0/1/24" name="人体存在结束报文 D" />
+    <CO id="152" dpt="5.001" bits="8" address="0/1/25" name="人体存在结束报文 D" />
+    <CO id="152" dpt="5.010" bits="8" address="0/1/26" name="人体存在结束报文 D" />
+    <CO id="152" dpt="17.001" bits="8" address="0/1/27" name="人体存在结束报文 D" />
+    <CO id="152" dpt="20.102" bits="8" address="0/1/28" name="人体存在结束报文 D" />
+    <CO id="152" dpt="7.001" bits="16" address="0/1/29" name="人体存在结束报文 D" />
+    <CO id="152" dpt="9.001" bits="16" address="0/1/30" name="人体存在结束报文 D" />
+    <CO id="153" dpt="1.001" bits="1" address="0/1/31" name="人体存在结束报文 E" />
+    <CO id="153" dpt="5.001" bits="8" address="0/1/32" name="人体存在结束报文 E" />
+    <CO id="153" dpt="5.010" bits="8" address="0/1/33" name="人体存在结束报文 E" />
+    <CO id="153" dpt="17.001" bits="8" address="0/1/34" name="人体存在结束报文 E" />
+    <CO id="153" dpt="20.102" bits="8" address="0/1/35" name="人体存在结束报文 E" />
+    <CO id="153" dpt="7.001" bits="16" address="0/1/36" name="人体存在结束报文 E" />
+    <CO id="153" dpt="9.001" bits="16" address="0/1/37" name="人体存在结束报文 E" />
+    <CO id="154" dpt="1.001" bits="1" address="0/1/38" name="人体存在结束报文 F" />
+    <CO id="154" dpt="5.001" bits="8" address="0/1/39" name="人体存在结束报文 F" />
+    <CO id="154" dpt="5.010" bits="8" address="0/1/40" name="人体存在结束报文 F" />
+    <CO id="154" dpt="17.001" bits="8" address="0/1/41" name="人体存在结束报文 F" />
+    <CO id="154" dpt="20.102" bits="8" address="0/1/42" name="人体存在结束报文 F" />
+    <CO id="154" dpt="7.001" bits="16" address="0/1/43" name="人体存在结束报文 F" />
+    <CO id="154" dpt="9.001" bits="16" address="0/1/44" name="人体存在结束报文 F" />
+    <CO id="155" dpt="7.005" bits="16" address="0/1/45" name="有人移动后的保持时间[10..65535]s" />
+    <CO id="156" dpt="1.017" bits="1" address="0/1/46" name="外部输入" />
+    <CO id="157" dpt="1.003" bits="1" address="0/1/47" name="自动/半自动模式切换" />
+    <CO id="158" dpt="1.001" bits="1" ref="58" address="0/1/48" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="158" dpt="1.001" bits="1" ref="72" address="0/1/49" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="159" dpt="1.003" bits="1" address="0/1/50" name="不受亮度限制" />
+    <CO id="160" dpt="9.004" bits="16" address="0/1/51" name="外部亮度" />
+    <CO id="161" dpt="9.004" bits="16" address="0/1/52" name="当前亮度" />
+    <CO id="162" dpt="9.004" bits="16" address="0/1/53" name="人体检测亮度阈值[1..2000]" />
+    <CO id="163" dpt="1.003" bits="1" address="0/1/54" name="人体存在检测禁用/启用" />
+    <CO id="164" dpt="1.001" bits="1" address="0/1/55" name="禁用/启用功能的预设输出" />
+    <CO id="164" dpt="5.001" bits="8" address="0/1/56" name="禁用/启用功能的预设输出" />
+    <CO id="164" dpt="5.010" bits="8" address="0/1/57" name="禁用/启用功能的预设输出" />
+    <CO id="164" dpt="17.001" bits="8" address="0/1/58" name="禁用/启用功能的预设输出" />
+    <CO id="164" dpt="20.102" bits="8" address="0/1/59" name="禁用/启用功能的预设输出" />
+    <CO id="164" dpt="7.001" bits="16" address="0/1/60" name="禁用/启用功能的预设输出" />
+    <CO id="164" dpt="9.001" bits="16" address="0/1/61" name="禁用/启用功能的预设输出" />
+  </Folder>
+  <Folder name="人体存在检测 2">
+    <CO id="165" dpt="1.001" bits="1" address="0/2/1" name="从机输入" />
+    <CO id="166" dpt="1.001" bits="1" ref="138" address="0/2/2" name="人体存在开始报文 A" />
+    <CO id="166" dpt="5.010" bits="8" address="0/2/3" name="人体存在开始报文 A" />
+    <CO id="166" dpt="5.001" bits="8" address="0/2/4" name="人体存在开始报文 A" />
+    <CO id="166" dpt="17.001" bits="8" address="0/2/5" name="人体存在开始报文 A" />
+    <CO id="166" dpt="20.102" bits="8" address="0/2/6" name="人体存在开始报文 A" />
+    <CO id="166" dpt="7.001" bits="16" address="0/2/7" name="人体存在开始报文 A" />
+    <CO id="166" dpt="9.001" bits="16" address="0/2/8" name="人体存在开始报文 A" />
+    <CO id="166" dpt="1.001" bits="1" ref="196" address="0/2/9" name="人体存在开始报文 A" />
+    <CO id="169" dpt="1.001" bits="1" address="0/2/10" name="人体存在结束报文 D" />
+    <CO id="169" dpt="5.010" bits="8" address="0/2/11" name="人体存在结束报文 D" />
+    <CO id="169" dpt="5.001" bits="8" address="0/2/12" name="人体存在结束报文 D" />
+    <CO id="169" dpt="17.001" bits="8" address="0/2/13" name="人体存在结束报文 D" />
+    <CO id="169" dpt="20.102" bits="8" address="0/2/14" name="人体存在结束报文 D" />
+    <CO id="169" dpt="7.001" bits="16" address="0/2/15" name="人体存在结束报文 D" />
+    <CO id="169" dpt="9.001" bits="16" address="0/2/16" name="人体存在结束报文 D" />
+    <CO id="172" dpt="7.005" bits="16" address="0/2/17" name="有人移动后的保持时间[10..65535]s" />
+    <CO id="173" dpt="1.017" bits="1" address="0/2/18" name="外部输入" />
+    <CO id="174" dpt="1.003" bits="1" address="0/2/19" name="自动/半自动模式切换" />
+    <CO id="175" dpt="1.001" bits="1" ref="183" address="0/2/20" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="175" dpt="1.001" bits="1" ref="197" address="0/2/21" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="176" dpt="1.003" bits="1" address="0/2/22" name="不受亮度限制" />
+    <CO id="177" dpt="9.004" bits="16" address="0/2/23" name="外部亮度" />
+    <CO id="178" dpt="9.004" bits="16" address="0/2/24" name="当前亮度" />
+    <CO id="179" dpt="9.004" bits="16" address="0/2/25" name="人体检测亮度阈值[1..2000]" />
+    <CO id="180" dpt="1.003" bits="1" address="0/2/26" name="人体存在检测禁用/启用" />
+    <CO id="181" dpt="1.001" bits="1" address="0/2/27" name="禁用/启用功能的预设输出" />
+    <CO id="181" dpt="5.010" bits="8" address="0/2/28" name="禁用/启用功能的预设输出" />
+    <CO id="181" dpt="5.001" bits="8" address="0/2/29" name="禁用/启用功能的预设输出" />
+    <CO id="181" dpt="17.001" bits="8" address="0/2/30" name="禁用/启用功能的预设输出" />
+    <CO id="181" dpt="20.102" bits="8" address="0/2/31" name="禁用/启用功能的预设输出" />
+    <CO id="181" dpt="7.001" bits="16" address="0/2/32" name="禁用/启用功能的预设输出" />
+    <CO id="181" dpt="9.001" bits="16" address="0/2/33" name="禁用/启用功能的预设输出" />
+  </Folder>
+  <Folder name="人体存在检测 3">
+    <CO id="182" dpt="1.001" bits="1" address="0/3/1" name="从机输入" />
+    <CO id="183" dpt="1.001" bits="1" ref="146" address="0/3/2" name="人体存在开始报文 A" />
+    <CO id="183" dpt="5.010" bits="8" address="0/3/3" name="人体存在开始报文 A" />
+    <CO id="183" dpt="5.001" bits="8" address="0/3/4" name="人体存在开始报文 A" />
+    <CO id="183" dpt="17.001" bits="8" address="0/3/5" name="人体存在开始报文 A" />
+    <CO id="183" dpt="20.102" bits="8" address="0/3/6" name="人体存在开始报文 A" />
+    <CO id="183" dpt="7.001" bits="16" address="0/3/7" name="人体存在开始报文 A" />
+    <CO id="183" dpt="9.001" bits="16" address="0/3/8" name="人体存在开始报文 A" />
+    <CO id="183" dpt="1.001" bits="1" ref="201" address="0/3/9" name="人体存在开始报文 A" />
+    <CO id="186" dpt="1.001" bits="1" address="0/3/10" name="人体存在结束报文 D" />
+    <CO id="186" dpt="5.010" bits="8" address="0/3/11" name="人体存在结束报文 D" />
+    <CO id="186" dpt="5.001" bits="8" address="0/3/12" name="人体存在结束报文 D" />
+    <CO id="186" dpt="17.001" bits="8" address="0/3/13" name="人体存在结束报文 D" />
+    <CO id="186" dpt="20.102" bits="8" address="0/3/14" name="人体存在结束报文 D" />
+    <CO id="186" dpt="7.001" bits="16" address="0/3/15" name="人体存在结束报文 D" />
+    <CO id="186" dpt="9.001" bits="16" address="0/3/16" name="人体存在结束报文 D" />
+    <CO id="189" dpt="7.005" bits="16" address="0/3/17" name="有人移动后的保持时间[10..65535]s" />
+    <CO id="190" dpt="1.017" bits="1" address="0/3/18" name="外部输入" />
+    <CO id="191" dpt="1.003" bits="1" address="0/3/19" name="自动/半自动模式切换" />
+    <CO id="192" dpt="1.001" bits="1" ref="170" address="0/3/20" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="192" dpt="1.001" bits="1" ref="202" address="0/3/21" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="193" dpt="1.003" bits="1" address="0/3/22" name="不受亮度限制" />
+    <CO id="194" dpt="9.004" bits="16" address="0/3/23" name="外部亮度" />
+    <CO id="195" dpt="9.004" bits="16" address="0/3/24" name="当前亮度" />
+    <CO id="196" dpt="9.004" bits="16" address="0/3/25" name="人体检测亮度阈值[1..2000]" />
+    <CO id="197" dpt="1.003" bits="1" address="0/3/26" name="人体存在检测禁用/启用" />
+    <CO id="198" dpt="1.001" bits="1" address="0/3/27" name="禁用/启用功能的预设输出" />
+    <CO id="198" dpt="5.010" bits="8" address="0/3/28" name="禁用/启用功能的预设输出" />
+    <CO id="198" dpt="5.001" bits="8" address="0/3/29" name="禁用/启用功能的预设输出" />
+    <CO id="198" dpt="17.001" bits="8" address="0/3/30" name="禁用/启用功能的预设输出" />
+    <CO id="198" dpt="20.102" bits="8" address="0/3/31" name="禁用/启用功能的预设输出" />
+    <CO id="198" dpt="7.001" bits="16" address="0/3/32" name="禁用/启用功能的预设输出" />
+    <CO id="198" dpt="9.001" bits="16" address="0/3/33" name="禁用/启用功能的预设输出" />
+  </Folder>
+  <Folder name="人体存在检测 4">
+    <CO id="199" dpt="1.001" bits="1" address="0/4/1" name="从机输入" />
+    <CO id="200" dpt="1.001" bits="1" ref="204" address="0/4/2" name="人体存在开始报文 A" />
+    <CO id="200" dpt="5.010" bits="8" address="0/4/3" name="人体存在开始报文 A" />
+    <CO id="200" dpt="5.001" bits="8" address="0/4/4" name="人体存在开始报文 A" />
+    <CO id="200" dpt="17.001" bits="8" address="0/4/5" name="人体存在开始报文 A" />
+    <CO id="200" dpt="20.102" bits="8" address="0/4/6" name="人体存在开始报文 A" />
+    <CO id="200" dpt="7.001" bits="16" address="0/4/7" name="人体存在开始报文 A" />
+    <CO id="200" dpt="9.001" bits="16" address="0/4/8" name="人体存在开始报文 A" />
+    <CO id="200" dpt="1.001" bits="1" ref="234" address="0/4/9" name="人体存在开始报文 A" />
+    <CO id="203" dpt="1.001" bits="1" address="0/4/10" name="人体存在结束报文 D" />
+    <CO id="203" dpt="5.010" bits="8" address="0/4/11" name="人体存在结束报文 D" />
+    <CO id="203" dpt="5.001" bits="8" address="0/4/12" name="人体存在结束报文 D" />
+    <CO id="203" dpt="17.001" bits="8" address="0/4/13" name="人体存在结束报文 D" />
+    <CO id="203" dpt="20.102" bits="8" address="0/4/14" name="人体存在结束报文 D" />
+    <CO id="203" dpt="7.001" bits="16" address="0/4/15" name="人体存在结束报文 D" />
+    <CO id="203" dpt="9.001" bits="16" address="0/4/16" name="人体存在结束报文 D" />
+    <CO id="206" dpt="7.005" bits="16" address="0/4/17" name="有人移动后的保持时间[10..65535]s" />
+    <CO id="207" dpt="1.017" bits="1" address="0/4/18" name="外部输入" />
+    <CO id="208" dpt="1.003" bits="1" address="0/4/19" name="自动/半自动模式切换" />
+    <CO id="209" dpt="1.001" bits="1" ref="221" address="0/4/20" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="209" dpt="1.001" bits="1" ref="235" address="0/4/21" name="强制结束人体存在（仅响应关报文）" />
+    <CO id="210" dpt="1.003" bits="1" address="0/4/22" name="不受亮度限制" />
+    <CO id="211" dpt="9.004" bits="16" address="0/4/23" name="外部亮度" />
+    <CO id="212" dpt="9.004" bits="16" address="0/4/24" name="当前亮度" />
+    <CO id="213" dpt="9.004" bits="16" address="0/4/25" name="人体检测亮度阈值[1..2000]" />
+    <CO id="214" dpt="1.003" bits="1" address="0/4/26" name="人体存在检测禁用/启用" />
+    <CO id="215" dpt="1.001" bits="1" address="0/4/27" name="禁用/启用功能的预设输出" />
+    <CO id="215" dpt="5.010" bits="8" address="0/4/28" name="禁用/启用功能的预设输出" />
+    <CO id="215" dpt="5.001" bits="8" address="0/4/29" name="禁用/启用功能的预设输出" />
+    <CO id="215" dpt="17.001" bits="8" address="0/4/30" name="禁用/启用功能的预设输出" />
+    <CO id="215" dpt="20.102" bits="8" address="0/4/31" name="禁用/启用功能的预设输出" />
+    <CO id="215" dpt="7.001" bits="16" address="0/4/32" name="禁用/启用功能的预设输出" />
+    <CO id="215" dpt="9.001" bits="16" address="0/4/33" name="禁用/启用功能的预设输出" />
+  </Folder>
+  <Folder name="光照控制">
+    <CO id="216" dpt="9.004" bits="16" address="0/5/1" name="外部亮度 1" />
+    <CO id="217" dpt="9.004" bits="16" address="0/5/2" name="外部亮度 2" />
+    <CO id="218" dpt="9.004" bits="16" address="0/5/3" name="外部亮度 3" />
+    <CO id="219" dpt="9.004" bits="16" address="0/5/4" name="当前亮度" />
+    <CO id="220" dpt="1.001" bits="1" address="0/5/5" name="照度控制" />
+    <CO id="220" dpt="17.001" bits="8" address="0/5/6" name="照度控制" />
+    <CO id="221" dpt="9.004" bits="16" address="0/5/7" name="亮度下限阈值[1..2000]" />
+    <CO id="222" dpt="9.004" bits="16" address="0/5/8" name="亮度上限阈值[50..2000]" />
+    <CO id="223" dpt="1.003" bits="1" address="0/5/9" name="禁用/启用功能" />
+    <CO id="224" dpt="9.004" bits="16" address="0/5/10" name="外部亮度 1" />
+    <CO id="225" dpt="9.004" bits="16" address="0/5/11" name="外部亮度 2" />
+    <CO id="226" dpt="9.004" bits="16" address="0/5/12" name="外部亮度 3" />
+    <CO id="227" dpt="9.004" bits="16" address="0/5/13" name="当前亮度" />
+    <CO id="228" dpt="1.001" bits="1" address="0/5/14" name="控制器开关" />
+    <CO id="229" dpt="1.001" bits="1" address="0/5/15" name="控制器状态" />
+    <CO id="230" dpt="9.004" bits="16" address="0/5/16" name="亮度设定值" />
+    <CO id="231" dpt="5.001" bits="8" address="0/5/17" name="当前主调光值状态" />
+    <CO id="232" dpt="5.001" bits="8" address="0/5/18" name="主控制器调光输出" />
+    <CO id="233" dpt="5.001" bits="8" address="0/5/19" name="副控制器 1 调光输出" />
+    <CO id="234" dpt="5.001" bits="8" address="0/5/20" name="副控制器 2 调光输出" />
+    <CO id="235" dpt="5.001" bits="8" address="0/5/21" name="副控制器 3 调光输出" />
+    <CO id="236" dpt="5.001" bits="8" address="0/5/22" name="副控制器 4 调光输出" />
+    <CO id="237" dpt="1.001" bits="1" address="0/5/23" name="停止控制：开关量" />
+    <CO id="238" dpt="3.007" bits="4" address="0/5/24" name="停止控制：调光值" />
+    <CO id="239" dpt="5.001" bits="8" address="0/5/25" name="停止控制：调光值" />
+  </Folder>
+  <Folder name="RTC 温控">
+    <CO id="240" dpt="1.001" bits="1" address="0/6/1" name="电源开关" />
+    <CO id="241" dpt="9.001" bits="16" address="0/6/2" name="外部温度传感器" />
+    <CO id="242" dpt="9.001" bits="16" ref="125" address="0/6/3" name="当前设定值调整" />
+    <CO id="242" dpt="9.001" bits="16" ref="127" address="0/6/4" name="当前设定值调整" />
+    <CO id="243" dpt="1.007" bits="1" address="0/6/5" name="设定值偏移" />
+    <CO id="244" dpt="9.002" bits="16" address="0/6/6" name="浮点偏移值" />
+    <CO id="245" dpt="1.015" bits="1" address="0/6/7" name="重置设定值偏移" />
+    <CO id="246" dpt="1.100" bits="1" address="0/6/8" name="制热/制冷模式" />
+    <CO id="247" dpt="20.102" bits="8" address="0/6/9" name="运行模式" />
+    <CO id="248" dpt="1.003" bits="1" address="0/6/10" name="舒适模式" />
+    <CO id="249" dpt="1.003" bits="1" address="0/6/11" name="节能模式" />
+    <CO id="250" dpt="1.003" bits="1" address="0/6/12" name="防冻/高温保护模式" />
+    <CO id="251" dpt="1.003" bits="1" address="0/6/13" name="待机模式" />
+    <CO id="252" dpt="1.016" bits="1" address="0/6/14" name="延长舒适模式" />
+    <CO id="253" dpt="1.003" bits="1" address="0/6/15" name="风机自动运行" />
+    <CO id="254" dpt="1.019" bits="1" address="0/6/16" name="窗磁" />
+    <CO id="255" dpt="1.018" bits="1" address="0/6/17" name="外部人体存在探测器" />
+    <CO id="256" dpt="9.001" bits="16" address="0/6/18" name="当前温度状态" />
+    <CO id="257" dpt="9.001" bits="16" address="0/6/19" name="基础温度设定值状态" />
+    <CO id="258" dpt="9.002" bits="16" address="0/6/20" name="设定值偏移状态" />
+    <CO id="259" dpt="9.001" bits="16" address="0/6/21" name="当前温度设定值状态" />
+    <CO id="260" dpt="1.100" bits="1" address="0/6/22" name="制热/制冷模式状态" />
+    <CO id="261" dpt="20.102" bits="8" address="0/6/23" name="运行模式状态" />
+    <CO id="262" dpt="1.003" bits="1" address="0/6/24" name="舒适模式状态" />
+    <CO id="263" dpt="1.003" bits="1" address="0/6/25" name="节能模式状态" />
+    <CO id="264" dpt="1.003" bits="1" address="0/6/26" name="防冻/高温保护模式状态" />
+    <CO id="265" dpt="1.003" bits="1" address="0/6/27" name="待机模式状态" />
+    <CO id="266" dpt="1.001" bits="1" ref="102" address="0/6/28" name="制热控制值" />
+    <CO id="266" dpt="5.001" bits="8" ref="103" address="0/6/29" name="制热控制值" />
+    <CO id="266" dpt="1.001" bits="1" ref="237" address="0/6/30" name="制热控制值" />
+    <CO id="266" dpt="5.001" bits="8" ref="238" address="0/6/31" name="制热控制值" />
+    <CO id="267" dpt="1.001" bits="1" address="0/6/32" name="制冷控制值" />
+    <CO id="267" dpt="5.001" bits="8" address="0/6/33" name="制冷控制值" />
+    <CO id="268" dpt="5.100" bits="8" address="0/6/34" name="风速" />
+    <CO id="268" dpt="5.001" bits="8" address="0/6/35" name="风速" />
+    <CO id="269" dpt="1.001" bits="1" address="0/6/36" name="低速" />
+    <CO id="270" dpt="1.001" bits="1" address="0/6/37" name="中速" />
+    <CO id="271" dpt="1.001" bits="1" address="0/6/38" name="高速" />
+    <CO id="272" dpt="1.001" bits="1" address="0/6/39" name="风机停止" />
+    <CO id="273" dpt="5.001" bits="8" ref="239" address="0/6/40" name="附加制热控制值" />
+    <CO id="273" dpt="1.001" bits="1" ref="241" address="0/6/41" name="附加制热控制值" />
+    <CO id="273" dpt="5.001" bits="8" ref="243" address="0/6/42" name="附加制热控制值" />
+    <CO id="273" dpt="1.001" bits="1" ref="244" address="0/6/43" name="附加制热控制值" />
+    <CO id="274" dpt="5.001" bits="8" address="0/6/44" name="附加制冷控制值" />
+    <CO id="274" dpt="1.001" bits="1" address="0/6/45" name="附加制冷控制值" />
+  </Folder>
+  <Folder name="逻辑" instances="8" coStep="9" addressStep="256">
+    <CO id="11" dpt="1.002" bits="1" ref="1" address="0/7/1" name="4 字节值" />
+    <CO id="11" dpt="17.001" bits="8" address="0/7/7" name="4 字节值" />
+    <CO id="11" dpt="3.007" bits="4" address="0/7/8" name="4 字节值" />
+    <CO id="11" dpt="5.010" bits="8" ref="36" address="0/7/9" name="4 字节值" />
+    <CO id="11" dpt="7.001" bits="16" ref="37" address="0/7/10" name="4 字节值" />
+    <CO id="11" dpt="12.001" bits="32" ref="38" address="0/7/11" name="4 字节值" />
+    <CO id="11" dpt="DPT-8" bits="16" address="0/7/12" name="4 字节值" />
+    <CO id="11" dpt="DPT-9" bits="16" address="0/7/13" name="4 字节值" />
+    <CO id="11" dpt="9.001" bits="16" ref="41" address="0/7/14" name="4 字节值" />
+    <CO id="11" dpt="9.007" bits="16" address="0/7/15" name="4 字节值" />
+    <CO id="11" dpt="9.004" bits="16" address="0/7/16" name="4 字节值" />
+    <CO id="11" dpt="1.002" bits="1" ref="44" address="0/7/17" name="4 字节值" />
+    <CO id="11" dpt="1.002" bits="1" ref="47" address="0/7/18" name="4 字节值" />
+    <CO id="11" dpt="5.010" bits="8" ref="56" address="0/7/19" name="4 字节值" />
+    <CO id="11" dpt="5.010" bits="8" ref="58" address="0/7/20" name="4 字节值" />
+    <CO id="11" dpt="7.001" bits="16" ref="61" address="0/7/21" name="4 字节值" />
+    <CO id="11" dpt="5.010" bits="8" ref="64" address="0/7/22" name="4 字节值" />
+    <CO id="11" dpt="7.001" bits="16" ref="73" address="0/7/23" name="4 字节值" />
+    <CO id="11" dpt="12.001" bits="32" ref="76" address="0/7/24" name="4 字节值" />
+    <CO id="11" dpt="232.600" bits="24" address="0/7/25" name="4 字节值" />
+    <CO id="11" dpt="5.010" bits="8" ref="83" address="0/7/26" name="4 字节值" />
+    <CO id="11" dpt="1.001" bits="1" address="0/7/27" name="4 字节值" />
+    <CO id="11" dpt="5.001" bits="8" address="0/7/28" name="4 字节值" />
+    <CO id="11" dpt="5.010" bits="8" ref="91" address="0/7/29" name="4 字节值" />
+    <CO id="11" dpt="9.001" bits="16" ref="93" address="0/7/30" name="4 字节值" />
+    <CO id="11" dpt="7.001" bits="16" ref="95" address="0/7/31" name="4 字节值" />
+    <CO id="11" dpt="1.017" bits="1" address="0/7/32" name="4 字节值" />
+    <CO id="12" dpt="1.002" bits="1" ref="2" address="0/7/33" name="2 字节值" />
+    <CO id="12" dpt="1.001" bits="1" address="0/7/38" name="2 字节值" />
+    <CO id="12" dpt="3.007" bits="4" address="0/7/40" name="2 字节值" />
+    <CO id="12" dpt="5.010" bits="8" ref="26" address="0/7/41" name="2 字节值" />
+    <CO id="12" dpt="1.002" bits="1" ref="45" address="0/7/42" name="2 字节值" />
+    <CO id="12" dpt="1.002" bits="1" ref="48" address="0/7/43" name="2 字节值" />
+    <CO id="12" dpt="5.010" bits="8" ref="59" address="0/7/44" name="2 字节值" />
+    <CO id="12" dpt="7.001" bits="16" address="0/7/45" name="2 字节值" />
+    <CO id="12" dpt="1.002" bits="1" ref="65" address="0/7/46" name="2 字节值" />
+    <CO id="12" dpt="5.010" bits="8" ref="84" address="0/7/47" name="2 字节值" />
+    <CO id="12" dpt="1.002" bits="1" ref="97" address="0/7/48" name="2 字节值" />
+    <CO id="12" dpt="7.005" bits="16" address="0/7/49" name="2 字节值" />
+    <CO id="13" dpt="1.002" bits="1" ref="3" address="0/7/50" name="1 字节值" />
+    <CO id="13" dpt="1.001" bits="1" address="0/7/51" name="1 字节值" />
+    <CO id="13" dpt="3.007" bits="4" address="0/7/57" name="1 字节值" />
+    <CO id="13" dpt="5.010" bits="8" ref="27" address="0/7/58" name="1 字节值" />
+    <CO id="13" dpt="1.002" bits="1" ref="49" address="0/7/59" name="1 字节值" />
+    <CO id="13" dpt="1.002" bits="1" ref="66" address="0/7/60" name="1 字节值" />
+    <CO id="13" dpt="5.010" bits="8" ref="85" address="0/7/61" name="1 字节值" />
+    <CO id="14" dpt="1.002" bits="1" ref="4" address="0/7/62" name="1 字节值" />
+    <CO id="14" dpt="1.001" bits="1" address="0/7/63" name="1 字节值" />
+    <CO id="14" dpt="3.007" bits="4" address="0/7/68" name="1 字节值" />
+    <CO id="14" dpt="5.010" bits="8" address="0/7/70" name="1 字节值" />
+    <CO id="14" dpt="1.002" bits="1" ref="50" address="0/7/71" name="1 字节值" />
+    <CO id="14" dpt="1.002" bits="1" ref="67" address="0/7/72" name="1 字节值" />
+    <CO id="15" dpt="1.002" bits="1" ref="5" address="0/7/73" name="1 字节值" />
+    <CO id="15" dpt="1.001" bits="1" address="0/7/74" name="1 字节值" />
+    <CO id="15" dpt="3.007" bits="4" address="0/7/75" name="1 字节值" />
+    <CO id="15" dpt="5.010" bits="8" address="0/7/81" name="1 字节值" />
+    <CO id="15" dpt="1.002" bits="1" ref="51" address="0/7/82" name="1 字节值" />
+    <CO id="15" dpt="1.002" bits="1" ref="68" address="0/7/83" name="1 字节值" />
+    <CO id="16" dpt="1.002" bits="1" ref="6" address="0/7/84" name="1 字节值" />
+    <CO id="16" dpt="1.001" bits="1" address="0/7/85" name="1 字节值" />
+    <CO id="16" dpt="3.007" bits="4" address="0/7/86" name="1 字节值" />
+    <CO id="16" dpt="5.010" bits="8" address="0/7/91" name="1 字节值" />
+    <CO id="16" dpt="1.002" bits="1" ref="52" address="0/7/93" name="1 字节值" />
+    <CO id="16" dpt="1.002" bits="1" ref="69" address="0/7/94" name="1 字节值" />
+    <CO id="17" dpt="1.002" bits="1" ref="7" address="0/7/95" name="1 字节值" />
+    <CO id="17" dpt="1.001" bits="1" address="0/7/96" name="1 字节值" />
+    <CO id="17" dpt="3.007" bits="4" address="0/7/97" name="1 字节值" />
+    <CO id="17" dpt="5.010" bits="8" ref="31" address="0/7/98" name="1 字节值" />
+    <CO id="17" dpt="1.002" bits="1" ref="53" address="0/7/104" name="1 字节值" />
+    <CO id="17" dpt="1.002" bits="1" ref="70" address="0/7/105" name="1 字节值" />
+    <CO id="17" dpt="5.010" bits="8" ref="80" address="0/7/106" name="1 字节值" />
+    <CO id="18" dpt="1.002" bits="1" ref="8" address="0/7/107" name="2 字节值" />
+    <CO id="18" dpt="1.001" bits="1" address="0/7/108" name="2 字节值" />
+    <CO id="18" dpt="3.007" bits="4" address="0/7/109" name="2 字节值" />
+    <CO id="18" dpt="5.010" bits="8" ref="32" address="0/7/110" name="2 字节值" />
+    <CO id="18" dpt="1.002" bits="1" ref="54" address="0/7/116" name="2 字节值" />
+    <CO id="18" dpt="1.002" bits="1" ref="71" address="0/7/117" name="2 字节值" />
+    <CO id="18" dpt="5.010" bits="8" ref="74" address="0/7/118" name="2 字节值" />
+    <CO id="18" dpt="7.001" bits="16" address="0/7/119" name="2 字节值" />
+    <CO id="18" dpt="5.010" bits="8" ref="81" address="0/7/120" name="2 字节值" />
+    <CO id="19" dpt="1.002" bits="1" ref="9" address="0/7/121" name="4 字节值" />
+    <CO id="19" dpt="1.001" bits="1" ref="17" address="0/7/122" name="4 字节值" />
+    <CO id="19" dpt="3.007" bits="4" address="0/7/123" name="4 字节值" />
+    <CO id="19" dpt="5.010" bits="8" ref="33" address="0/7/124" name="4 字节值" />
+    <CO id="19" dpt="2.001" bits="2" address="0/7/125" name="4 字节值" />
+    <CO id="19" dpt="5.010" bits="8" ref="55" address="0/7/126" name="4 字节值" />
+    <CO id="19" dpt="7.001" bits="16" ref="57" address="0/7/127" name="4 字节值" />
+    <CO id="19" dpt="7.001" bits="16" ref="60" address="0/7/128" name="4 字节值" />
+    <CO id="19" dpt="12.001" bits="32" address="0/7/129" name="4 字节值" />
+    <CO id="19" dpt="1.002" bits="1" ref="72" address="0/7/130" name="4 字节值" />
+    <CO id="19" dpt="5.010" bits="8" ref="75" address="0/7/131" name="4 字节值" />
+    <CO id="19" dpt="7.001" bits="16" ref="78" address="0/7/132" name="4 字节值" />
+    <CO id="19" dpt="5.010" bits="8" ref="82" address="0/7/133" name="4 字节值" />
+    <CO id="19" dpt="232.600" bits="24" address="0/7/134" name="4 字节值" />
+    <CO id="19" dpt="1.001" bits="1" ref="88" address="0/7/135" name="4 字节值" />
+    <CO id="19" dpt="5.001" bits="8" address="0/7/136" name="4 字节值" />
+    <CO id="19" dpt="5.010" bits="8" ref="92" address="0/7/137" name="4 字节值" />
+    <CO id="19" dpt="9.001" bits="16" address="0/7/138" name="4 字节值" />
+    <CO id="19" dpt="7.001" bits="16" ref="96" address="0/7/139" name="4 字节值" />
+  </Folder>
+  <Folder name="场景" instances="8" coStep="8" addressStep="256">
+    <CO id="84" dpt="1.001" bits="1" address="0/7/2" name="副场景输出 1" />
+    <CO id="84" dpt="5.010" bits="8" address="0/7/3" name="副场景输出 1" />
+    <CO id="84" dpt="20.102" bits="8" address="0/7/4" name="副场景输出 1" />
+    <CO id="84" dpt="7.001" bits="16" address="0/7/5" name="副场景输出 1" />
+    <CO id="84" dpt="9.001" bits="16" address="0/7/6" name="副场景输出 1" />
+    <CO id="85" dpt="1.001" bits="1" address="0/7/34" name="副场景输出 2" />
+    <CO id="85" dpt="5.010" bits="8" address="0/7/35" name="副场景输出 2" />
+    <CO id="85" dpt="20.102" bits="8" address="0/7/36" name="副场景输出 2" />
+    <CO id="85" dpt="7.001" bits="16" address="0/7/37" name="副场景输出 2" />
+    <CO id="85" dpt="9.001" bits="16" address="0/7/39" name="副场景输出 2" />
+    <CO id="86" dpt="1.001" bits="1" address="0/7/52" name="副场景输出 3" />
+    <CO id="86" dpt="5.010" bits="8" address="0/7/53" name="副场景输出 3" />
+    <CO id="86" dpt="20.102" bits="8" address="0/7/54" name="副场景输出 3" />
+    <CO id="86" dpt="7.001" bits="16" address="0/7/55" name="副场景输出 3" />
+    <CO id="86" dpt="9.001" bits="16" address="0/7/56" name="副场景输出 3" />
+    <CO id="87" dpt="1.001" bits="1" address="0/7/64" name="副场景输出 4" />
+    <CO id="87" dpt="5.010" bits="8" address="0/7/65" name="副场景输出 4" />
+    <CO id="87" dpt="20.102" bits="8" address="0/7/66" name="副场景输出 4" />
+    <CO id="87" dpt="7.001" bits="16" address="0/7/67" name="副场景输出 4" />
+    <CO id="87" dpt="9.001" bits="16" address="0/7/69" name="副场景输出 4" />
+    <CO id="88" dpt="1.001" bits="1" address="0/7/76" name="副场景输出 5" />
+    <CO id="88" dpt="5.010" bits="8" address="0/7/77" name="副场景输出 5" />
+    <CO id="88" dpt="20.102" bits="8" address="0/7/78" name="副场景输出 5" />
+    <CO id="88" dpt="7.001" bits="16" address="0/7/79" name="副场景输出 5" />
+    <CO id="88" dpt="9.001" bits="16" address="0/7/80" name="副场景输出 5" />
+    <CO id="89" dpt="1.001" bits="1" address="0/7/87" name="副场景输出 6" />
+    <CO id="89" dpt="5.010" bits="8" address="0/7/88" name="副场景输出 6" />
+    <CO id="89" dpt="20.102" bits="8" address="0/7/89" name="副场景输出 6" />
+    <CO id="89" dpt="7.001" bits="16" address="0/7/90" name="副场景输出 6" />
+    <CO id="89" dpt="9.001" bits="16" address="0/7/92" name="副场景输出 6" />
+    <CO id="90" dpt="1.001" bits="1" address="0/7/99" name="副场景输出 7" />
+    <CO id="90" dpt="5.010" bits="8" address="0/7/100" name="副场景输出 7" />
+    <CO id="90" dpt="20.102" bits="8" address="0/7/101" name="副场景输出 7" />
+    <CO id="90" dpt="7.001" bits="16" address="0/7/102" name="副场景输出 7" />
+    <CO id="90" dpt="9.001" bits="16" address="0/7/103" name="副场景输出 7" />
+    <CO id="91" dpt="1.001" bits="1" address="0/7/111" name="副场景输出 8" />
+    <CO id="91" dpt="5.010" bits="8" address="0/7/112" name="副场景输出 8" />
+    <CO id="91" dpt="20.102" bits="8" address="0/7/113" name="副场景输出 8" />
+    <CO id="91" dpt="7.001" bits="16" address="0/7/114" name="副场景输出 8" />
+    <CO id="91" dpt="9.001" bits="16" address="0/7/115" name="副场景输出 8" />
+  </Folder>
+</Bindings>

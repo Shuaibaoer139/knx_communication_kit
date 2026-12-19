@@ -1,0 +1,52 @@
+{
+  "caseId": "PIR-BF056-RTC-ARBITRATION",
+  "startedAt": "2026-12-12T15:33:57.251940800Z",
+  "finishedAt": "2026-12-12T15:34:42.032485300Z",
+  "frames": [
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 03"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 01"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 04"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 03"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 01"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 04"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 01"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 03"
+    },
+    {
+      "source": "1.1.1",
+      "destination": "0/6/23",
+      "payload": "00 80 01"
+    }
+  ]
+}

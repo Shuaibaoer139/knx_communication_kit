@@ -1,0 +1,332 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Bindings app="M-0337_A-0001-01">
+  <Folder name="通用">
+    <CO id="1" dpt="1.001" bits="1" address="0/0/1" name="In operation" />
+    <CO id="2" dpt="1.003" bits="1" address="0/0/2" name="Safety Priority1" />
+    <CO id="3" dpt="1.003" bits="1" address="0/0/3" name="Safety Priority2" />
+  </Folder>
+  <Folder name="通道 A">
+    <CO id="4" dpt="1.001" bits="1" address="0/1/1" name="Switch status" />
+    <CO id="5" dpt="1.001" bits="1" address="0/1/2" name="Switch" />
+    <CO id="6" dpt="1.001" bits="1" address="0/1/3" name="Output of staircase lighting" />
+    <CO id="7" dpt="1.001" bits="1" address="0/1/4" name="Switch out with delay" />
+    <CO id="8" dpt="1.001" bits="1" address="0/1/5" name="Switch out with flashing" />
+    <CO id="9" dpt="1.003" bits="1" address="0/2/1" name="Switch time function" />
+    <CO id="10" dpt="1.005" bits="1" address="0/2/2" name="Warning of staircase" />
+    <CO id="11" dpt="7.005" bits="16" address="0/2/3" name="Duration of staircase" />
+    <CO id="12" dpt="1.022" bits="1" address="0/3/1" name="Recall preset" />
+    <CO id="13" dpt="1.022" bits="1" address="0/3/2" name="Store preset" />
+    <CO id="14" dpt="1.002" bits="1" address="0/4/1" name="Input 1 of logic" />
+    <CO id="15" dpt="1.002" bits="1" address="0/4/2" name="Input 2 of logic" />
+    <CO id="16" dpt="18.001" bits="8" address="0/5/1" name="Scene" />
+    <CO id="17" dpt="5.010" bits="8" address="0/5/2" name="Change threshold 1" />
+    <CO id="18" dpt="5.010" bits="8" address="0/5/3" name="Threshold input" />
+    <CO id="19" dpt="1.003" bits="1" address="0/6/1" name="Forced operation" />
+    <CO id="20" dpt="2.001" bits="2" address="0/6/2" name="Forced operation" />
+    <CO id="21" dpt="5.001" bits="8" address="0/1/6" name="Continuous control" />
+    <CO id="22" dpt="1.001" bits="1" address="0/7/1" name="On-Off" />
+    <CO id="23" dpt="5.001" bits="8" address="0/7/2" name="Status (continuous),1 byte" />
+    <CO id="24" dpt="1.001" bits="1" address="0/7/3" name="Status (continuous),1 bit" />
+    <CO id="25" dpt="1.001" bits="1" address="0/7/4" name="Switch status" />
+    <CO id="26" dpt="1.005" bits="1" address="0/7/5" name="Report fault" />
+    <CO id="27" dpt="1.003" bits="1" address="0/7/6" name="Forced operation" />
+    <CO id="28" dpt="1.001" bits="1" address="0/7/7" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 B">
+    <CO id="29" dpt="1.001" bits="1" address="0/1/7" name="Switch status" />
+    <CO id="30" dpt="1.001" bits="1" address="0/1/8" name="Switch" />
+    <CO id="31" dpt="1.001" bits="1" address="0/1/9" name="Output of staircase lighting" />
+    <CO id="32" dpt="1.001" bits="1" address="0/1/10" name="Switch out with delay" />
+    <CO id="33" dpt="1.001" bits="1" address="0/1/11" name="Switch out with flashing" />
+    <CO id="34" dpt="1.003" bits="1" address="0/2/4" name="Switch time function" />
+    <CO id="35" dpt="1.005" bits="1" address="0/2/5" name="Warning of staircase" />
+    <CO id="36" dpt="7.005" bits="16" address="0/2/6" name="Duration of staircase" />
+    <CO id="37" dpt="1.022" bits="1" address="0/3/3" name="Recall preset" />
+    <CO id="38" dpt="1.022" bits="1" address="0/3/4" name="Store preset" />
+    <CO id="39" dpt="1.002" bits="1" address="0/4/3" name="Input 1 of logic" />
+    <CO id="40" dpt="1.002" bits="1" address="0/4/4" name="Input 2 of logic" />
+    <CO id="41" dpt="18.001" bits="8" address="0/5/4" name="Scene" />
+    <CO id="42" dpt="5.010" bits="8" address="0/5/5" name="Change threshold 1" />
+    <CO id="43" dpt="5.010" bits="8" address="0/5/6" name="Threshold input" />
+    <CO id="44" dpt="1.003" bits="1" address="0/6/3" name="Forced operation" />
+    <CO id="45" dpt="2.001" bits="2" address="0/6/4" name="Forced operation" />
+    <CO id="46" dpt="5.001" bits="8" address="0/1/12" name="Continuous control" />
+    <CO id="47" dpt="1.001" bits="1" address="0/7/8" name="On-Off" />
+    <CO id="48" dpt="5.001" bits="8" address="0/7/9" name="Status (continuous),1 byte" />
+    <CO id="49" dpt="1.001" bits="1" address="0/7/10" name="Status (continuous),1 bit" />
+    <CO id="50" dpt="1.001" bits="1" address="0/7/11" name="Switch status" />
+    <CO id="51" dpt="1.005" bits="1" address="0/7/12" name="Report fault" />
+    <CO id="52" dpt="1.003" bits="1" address="0/7/13" name="Forced operation" />
+    <CO id="53" dpt="1.001" bits="1" address="0/7/14" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 C">
+    <CO id="54" dpt="1.001" bits="1" address="0/1/13" name="Switch status" />
+    <CO id="55" dpt="1.001" bits="1" address="0/1/14" name="Switch" />
+    <CO id="56" dpt="1.001" bits="1" address="0/1/15" name="Output of staircase lighting" />
+    <CO id="57" dpt="1.001" bits="1" address="0/1/16" name="Switch out with delay" />
+    <CO id="58" dpt="1.001" bits="1" address="0/1/17" name="Switch out with flashing" />
+    <CO id="59" dpt="1.003" bits="1" address="0/2/7" name="Switch time function" />
+    <CO id="60" dpt="1.005" bits="1" address="0/2/8" name="Warning of staircase" />
+    <CO id="61" dpt="7.005" bits="16" address="0/2/9" name="Duration of staircase" />
+    <CO id="62" dpt="1.022" bits="1" address="0/3/5" name="Recall preset" />
+    <CO id="63" dpt="1.022" bits="1" address="0/3/6" name="Store preset" />
+    <CO id="64" dpt="1.002" bits="1" address="0/4/5" name="Input 1 of logic" />
+    <CO id="65" dpt="1.002" bits="1" address="0/4/6" name="Input 2 of logic" />
+    <CO id="66" dpt="18.001" bits="8" address="0/5/7" name="Scene" />
+    <CO id="67" dpt="5.010" bits="8" address="0/5/8" name="Change threshold 1" />
+    <CO id="68" dpt="5.010" bits="8" address="0/5/9" name="Threshold input" />
+    <CO id="69" dpt="1.003" bits="1" address="0/6/5" name="Forced operation" />
+    <CO id="70" dpt="2.001" bits="2" address="0/6/6" name="Forced operation" />
+    <CO id="71" dpt="5.001" bits="8" address="0/1/18" name="Continuous control" />
+    <CO id="72" dpt="1.001" bits="1" address="0/7/15" name="On-Off" />
+    <CO id="73" dpt="5.001" bits="8" address="0/7/16" name="Status (continuous),1 byte" />
+    <CO id="74" dpt="1.001" bits="1" address="0/7/17" name="Status (continuous),1 bit" />
+    <CO id="75" dpt="1.001" bits="1" address="0/7/18" name="Switch status" />
+    <CO id="76" dpt="1.005" bits="1" address="0/7/19" name="Report fault" />
+    <CO id="77" dpt="1.003" bits="1" address="0/7/20" name="Forced operation" />
+    <CO id="78" dpt="1.001" bits="1" address="0/7/21" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 D">
+    <CO id="79" dpt="1.001" bits="1" address="0/1/19" name="Switch status" />
+    <CO id="80" dpt="1.001" bits="1" address="0/1/20" name="Switch" />
+    <CO id="81" dpt="1.001" bits="1" address="0/1/21" name="Output of staircase lighting" />
+    <CO id="82" dpt="1.001" bits="1" address="0/1/22" name="Switch out with delay" />
+    <CO id="83" dpt="1.001" bits="1" address="0/1/23" name="Switch out with flashing" />
+    <CO id="84" dpt="1.003" bits="1" address="0/2/10" name="Switch time function" />
+    <CO id="85" dpt="1.005" bits="1" address="0/2/11" name="Warning of staircase" />
+    <CO id="86" dpt="7.005" bits="16" address="0/2/12" name="Duration of staircase" />
+    <CO id="87" dpt="1.022" bits="1" address="0/3/7" name="Recall preset" />
+    <CO id="88" dpt="1.022" bits="1" address="0/3/8" name="Store preset" />
+    <CO id="89" dpt="1.002" bits="1" address="0/4/7" name="Input 1 of logic" />
+    <CO id="90" dpt="1.002" bits="1" address="0/4/8" name="Input 2 of logic" />
+    <CO id="91" dpt="18.001" bits="8" address="0/5/10" name="Scene" />
+    <CO id="92" dpt="5.010" bits="8" address="0/5/11" name="Change threshold 1" />
+    <CO id="93" dpt="5.010" bits="8" address="0/5/12" name="Threshold input" />
+    <CO id="94" dpt="1.003" bits="1" address="0/6/7" name="Forced operation" />
+    <CO id="95" dpt="2.001" bits="2" address="0/6/8" name="Forced operation" />
+    <CO id="96" dpt="5.001" bits="8" address="0/1/24" name="Continuous control" />
+    <CO id="97" dpt="1.001" bits="1" address="0/7/22" name="On-Off" />
+    <CO id="98" dpt="5.001" bits="8" address="0/7/23" name="Status (continuous),1 byte" />
+    <CO id="99" dpt="1.001" bits="1" address="0/7/24" name="Status (continuous),1 bit" />
+    <CO id="100" dpt="1.001" bits="1" address="0/7/25" name="Switch status" />
+    <CO id="101" dpt="1.005" bits="1" address="0/7/26" name="Report fault" />
+    <CO id="102" dpt="1.003" bits="1" address="0/7/27" name="Forced operation" />
+    <CO id="103" dpt="1.001" bits="1" address="0/7/28" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 E">
+    <CO id="104" dpt="1.001" bits="1" address="0/1/25" name="Switch status" />
+    <CO id="105" dpt="1.001" bits="1" address="0/1/26" name="Switch" />
+    <CO id="106" dpt="1.001" bits="1" address="0/1/27" name="Output of staircase lighting" />
+    <CO id="107" dpt="1.001" bits="1" address="0/1/28" name="Switch out with delay" />
+    <CO id="108" dpt="1.001" bits="1" address="0/1/29" name="Switch out with flashing" />
+    <CO id="109" dpt="1.003" bits="1" address="0/2/13" name="Switch time function" />
+    <CO id="110" dpt="1.005" bits="1" address="0/2/14" name="Warning of staircase" />
+    <CO id="111" dpt="7.005" bits="16" address="0/2/15" name="Duration of staircase" />
+    <CO id="112" dpt="1.022" bits="1" address="0/3/9" name="Recall preset" />
+    <CO id="113" dpt="1.022" bits="1" address="0/3/10" name="Store preset" />
+    <CO id="114" dpt="1.002" bits="1" address="0/4/9" name="Input 1 of logic" />
+    <CO id="115" dpt="1.002" bits="1" address="0/4/10" name="Input 2 of logic" />
+    <CO id="116" dpt="18.001" bits="8" address="0/5/13" name="Scene" />
+    <CO id="117" dpt="5.010" bits="8" address="0/5/14" name="Change threshold 1" />
+    <CO id="118" dpt="5.010" bits="8" address="0/5/15" name="Threshold input" />
+    <CO id="119" dpt="1.003" bits="1" address="0/6/9" name="Forced operation" />
+    <CO id="120" dpt="2.001" bits="2" address="0/6/10" name="Forced operation" />
+    <CO id="121" dpt="5.001" bits="8" address="0/1/30" name="Continuous control" />
+    <CO id="122" dpt="1.001" bits="1" address="0/7/29" name="On-Off" />
+    <CO id="123" dpt="5.001" bits="8" address="0/7/30" name="Status (continuous),1 byte" />
+    <CO id="124" dpt="1.001" bits="1" address="0/7/31" name="Status (continuous),1 bit" />
+    <CO id="125" dpt="1.001" bits="1" address="0/7/32" name="Switch status" />
+    <CO id="126" dpt="1.005" bits="1" address="0/7/33" name="Report fault" />
+    <CO id="127" dpt="1.003" bits="1" address="0/7/34" name="Forced operation" />
+    <CO id="128" dpt="1.001" bits="1" address="0/7/35" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 F">
+    <CO id="129" dpt="1.001" bits="1" address="0/1/31" name="Switch status" />
+    <CO id="130" dpt="1.001" bits="1" address="0/1/32" name="Switch" />
+    <CO id="131" dpt="1.001" bits="1" address="0/1/33" name="Output of staircase lighting" />
+    <CO id="132" dpt="1.001" bits="1" address="0/1/34" name="Switch out with delay" />
+    <CO id="133" dpt="1.001" bits="1" address="0/1/35" name="Switch out with flashing" />
+    <CO id="134" dpt="1.003" bits="1" address="0/2/16" name="Switch time function" />
+    <CO id="135" dpt="1.005" bits="1" address="0/2/17" name="Warning of staircase" />
+    <CO id="136" dpt="7.005" bits="16" address="0/2/18" name="Duration of staircase" />
+    <CO id="137" dpt="1.022" bits="1" address="0/3/11" name="Recall preset" />
+    <CO id="138" dpt="1.022" bits="1" address="0/3/12" name="Store preset" />
+    <CO id="139" dpt="1.002" bits="1" address="0/4/11" name="Input 1 of logic" />
+    <CO id="140" dpt="1.002" bits="1" address="0/4/12" name="Input 2 of logic" />
+    <CO id="141" dpt="18.001" bits="8" address="0/5/16" name="Scene" />
+    <CO id="142" dpt="5.010" bits="8" address="0/5/17" name="Change threshold 1" />
+    <CO id="143" dpt="5.010" bits="8" address="0/5/18" name="Threshold input" />
+    <CO id="144" dpt="1.003" bits="1" address="0/6/11" name="Forced operation" />
+    <CO id="145" dpt="2.001" bits="2" address="0/6/12" name="Forced operation" />
+    <CO id="146" dpt="5.001" bits="8" address="0/1/36" name="Continuous control" />
+    <CO id="147" dpt="1.001" bits="1" address="0/7/36" name="On-Off" />
+    <CO id="148" dpt="5.001" bits="8" address="0/7/37" name="Status (continuous),1 byte" />
+    <CO id="149" dpt="1.001" bits="1" address="0/7/38" name="Status (continuous),1 bit" />
+    <CO id="150" dpt="1.001" bits="1" address="0/7/39" name="Switch status" />
+    <CO id="151" dpt="1.005" bits="1" address="0/7/40" name="Report fault" />
+    <CO id="152" dpt="1.003" bits="1" address="0/7/41" name="Forced operation" />
+    <CO id="153" dpt="1.001" bits="1" address="0/7/42" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 G">
+    <CO id="154" dpt="1.001" bits="1" address="0/1/37" name="Switch status" />
+    <CO id="155" dpt="1.001" bits="1" address="0/1/38" name="Switch" />
+    <CO id="156" dpt="1.001" bits="1" address="0/1/39" name="Output of staircase lighting" />
+    <CO id="157" dpt="1.001" bits="1" address="0/1/40" name="Switch out with delay" />
+    <CO id="158" dpt="1.001" bits="1" address="0/1/41" name="Switch out with flashing" />
+    <CO id="159" dpt="1.003" bits="1" address="0/2/19" name="Switch time function" />
+    <CO id="160" dpt="1.005" bits="1" address="0/2/20" name="Warning of staircase" />
+    <CO id="161" dpt="7.005" bits="16" address="0/2/21" name="Duration of staircase" />
+    <CO id="162" dpt="1.022" bits="1" address="0/3/13" name="Recall preset" />
+    <CO id="163" dpt="1.022" bits="1" address="0/3/14" name="Store preset" />
+    <CO id="164" dpt="1.002" bits="1" address="0/4/13" name="Input 1 of logic" />
+    <CO id="165" dpt="1.002" bits="1" address="0/4/14" name="Input 2 of logic" />
+    <CO id="166" dpt="18.001" bits="8" address="0/5/19" name="Scene" />
+    <CO id="167" dpt="5.010" bits="8" address="0/5/20" name="Change threshold 1" />
+    <CO id="168" dpt="5.010" bits="8" address="0/5/21" name="Threshold input" />
+    <CO id="169" dpt="1.003" bits="1" address="0/6/13" name="Forced operation" />
+    <CO id="170" dpt="2.001" bits="2" address="0/6/14" name="Forced operation" />
+    <CO id="171" dpt="5.001" bits="8" address="0/1/42" name="Continuous control" />
+    <CO id="172" dpt="1.001" bits="1" address="0/7/43" name="On-Off" />
+    <CO id="173" dpt="5.001" bits="8" address="0/7/44" name="Status (continuous),1 byte" />
+    <CO id="174" dpt="1.001" bits="1" address="0/7/45" name="Status (continuous),1 bit" />
+    <CO id="175" dpt="1.001" bits="1" address="0/7/46" name="Switch status" />
+    <CO id="176" dpt="1.005" bits="1" address="0/7/47" name="Report fault" />
+    <CO id="177" dpt="1.003" bits="1" address="0/7/48" name="Forced operation" />
+    <CO id="178" dpt="1.001" bits="1" address="0/7/49" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 H">
+    <CO id="179" dpt="1.001" bits="1" address="0/1/43" name="Switch status" />
+    <CO id="180" dpt="1.001" bits="1" address="0/1/44" name="Switch" />
+    <CO id="181" dpt="1.001" bits="1" address="0/1/45" name="Output of staircase lighting" />
+    <CO id="182" dpt="1.001" bits="1" address="0/1/46" name="Switch out with delay" />
+    <CO id="183" dpt="1.001" bits="1" address="0/1/47" name="Switch out with flashing" />
+    <CO id="184" dpt="1.003" bits="1" address="0/2/22" name="Switch time function" />
+    <CO id="185" dpt="1.005" bits="1" address="0/2/23" name="Warning of staircase" />
+    <CO id="186" dpt="7.005" bits="16" address="0/2/24" name="Duration of staircase" />
+    <CO id="187" dpt="1.022" bits="1" address="0/3/15" name="Recall preset" />
+    <CO id="188" dpt="1.022" bits="1" address="0/3/16" name="Store preset" />
+    <CO id="189" dpt="1.002" bits="1" address="0/4/15" name="Input 1 of logic" />
+    <CO id="190" dpt="1.002" bits="1" address="0/4/16" name="Input 2 of logic" />
+    <CO id="191" dpt="18.001" bits="8" address="0/5/22" name="Scene" />
+    <CO id="192" dpt="5.010" bits="8" address="0/5/23" name="Change threshold 1" />
+    <CO id="193" dpt="5.010" bits="8" address="0/5/24" name="Threshold input" />
+    <CO id="194" dpt="1.003" bits="1" address="0/6/15" name="Forced operation" />
+    <CO id="195" dpt="2.001" bits="2" address="0/6/16" name="Forced operation" />
+    <CO id="196" dpt="5.001" bits="8" address="0/1/48" name="Continuous control" />
+    <CO id="197" dpt="1.001" bits="1" address="0/7/50" name="On-Off" />
+    <CO id="198" dpt="5.001" bits="8" address="0/7/51" name="Status (continuous),1 byte" />
+    <CO id="199" dpt="1.001" bits="1" address="0/7/52" name="Status (continuous),1 bit" />
+    <CO id="200" dpt="1.001" bits="1" address="0/7/53" name="Switch status" />
+    <CO id="201" dpt="1.005" bits="1" address="0/7/54" name="Report fault" />
+    <CO id="202" dpt="1.003" bits="1" address="0/7/55" name="Forced operation" />
+    <CO id="203" dpt="1.001" bits="1" address="0/7/56" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 I">
+    <CO id="204" dpt="1.001" bits="1" address="0/1/49" name="Switch status" />
+    <CO id="205" dpt="1.001" bits="1" address="0/1/50" name="Switch" />
+    <CO id="206" dpt="1.001" bits="1" address="0/1/51" name="Output of staircase lighting" />
+    <CO id="207" dpt="1.001" bits="1" address="0/1/52" name="Switch out with delay" />
+    <CO id="208" dpt="1.001" bits="1" address="0/1/53" name="Switch out with flashing" />
+    <CO id="209" dpt="1.003" bits="1" address="0/2/25" name="Switch time function" />
+    <CO id="210" dpt="1.005" bits="1" address="0/2/26" name="Warning of staircase" />
+    <CO id="211" dpt="7.005" bits="16" address="0/2/27" name="Duration of staircase" />
+    <CO id="212" dpt="1.022" bits="1" address="0/3/17" name="Recall preset" />
+    <CO id="213" dpt="1.022" bits="1" address="0/3/18" name="Store preset" />
+    <CO id="214" dpt="1.002" bits="1" address="0/4/17" name="Input 1 of logic" />
+    <CO id="215" dpt="1.002" bits="1" address="0/4/18" name="Input 2 of logic" />
+    <CO id="216" dpt="18.001" bits="8" address="0/5/25" name="Scene" />
+    <CO id="217" dpt="5.010" bits="8" address="0/5/26" name="Change threshold 1" />
+    <CO id="218" dpt="5.010" bits="8" address="0/5/27" name="Threshold input" />
+    <CO id="219" dpt="1.003" bits="1" address="0/6/17" name="Forced operation" />
+    <CO id="220" dpt="2.001" bits="2" address="0/6/18" name="Forced operation" />
+    <CO id="221" dpt="5.001" bits="8" address="0/1/54" name="Continuous control" />
+    <CO id="222" dpt="1.001" bits="1" address="0/7/57" name="On-Off" />
+    <CO id="223" dpt="5.001" bits="8" address="0/7/58" name="Status (continuous),1 byte" />
+    <CO id="224" dpt="1.001" bits="1" address="0/7/59" name="Status (continuous),1 bit" />
+    <CO id="225" dpt="1.001" bits="1" address="0/7/60" name="Switch status" />
+    <CO id="226" dpt="1.005" bits="1" address="0/7/61" name="Report fault" />
+    <CO id="227" dpt="1.003" bits="1" address="0/7/62" name="Forced operation" />
+    <CO id="228" dpt="1.001" bits="1" address="0/7/63" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 J">
+    <CO id="229" dpt="1.001" bits="1" address="0/1/55" name="Switch status" />
+    <CO id="230" dpt="1.001" bits="1" address="0/1/56" name="Switch" />
+    <CO id="231" dpt="1.001" bits="1" address="0/1/57" name="Output of staircase lighting" />
+    <CO id="232" dpt="1.001" bits="1" address="0/1/58" name="Switch out with delay" />
+    <CO id="233" dpt="1.001" bits="1" address="0/1/59" name="Switch out with flashing" />
+    <CO id="234" dpt="1.003" bits="1" address="0/2/28" name="Switch time function" />
+    <CO id="235" dpt="1.005" bits="1" address="0/2/29" name="Warning of staircase" />
+    <CO id="236" dpt="7.005" bits="16" address="0/2/30" name="Duration of staircase" />
+    <CO id="237" dpt="1.022" bits="1" address="0/3/19" name="Recall preset" />
+    <CO id="238" dpt="1.022" bits="1" address="0/3/20" name="Store preset" />
+    <CO id="239" dpt="1.002" bits="1" address="0/4/19" name="Input 1 of logic" />
+    <CO id="240" dpt="1.002" bits="1" address="0/4/20" name="Input 2 of logic" />
+    <CO id="241" dpt="18.001" bits="8" address="0/5/28" name="Scene" />
+    <CO id="242" dpt="5.010" bits="8" address="0/5/29" name="Change threshold 1" />
+    <CO id="243" dpt="5.010" bits="8" address="0/5/30" name="Threshold input" />
+    <CO id="244" dpt="1.003" bits="1" address="0/6/19" name="Forced operation" />
+    <CO id="245" dpt="2.001" bits="2" address="0/6/20" name="Forced operation" />
+    <CO id="246" dpt="5.001" bits="8" address="0/1/60" name="Continuous control" />
+    <CO id="247" dpt="1.001" bits="1" address="0/7/64" name="On-Off" />
+    <CO id="248" dpt="5.001" bits="8" address="0/7/65" name="Status (continuous),1 byte" />
+    <CO id="249" dpt="1.001" bits="1" address="0/7/66" name="Status (continuous),1 bit" />
+    <CO id="250" dpt="1.001" bits="1" address="0/7/67" name="Switch status" />
+    <CO id="251" dpt="1.005" bits="1" address="0/7/68" name="Report fault" />
+    <CO id="252" dpt="1.003" bits="1" address="0/7/69" name="Forced operation" />
+    <CO id="253" dpt="1.001" bits="1" address="0/7/70" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 K">
+    <CO id="254" dpt="1.001" bits="1" address="0/1/61" name="Switch status" />
+    <CO id="255" dpt="1.001" bits="1" address="0/1/62" name="Switch" />
+    <CO id="256" dpt="1.001" bits="1" address="0/1/63" name="Output of staircase lighting" />
+    <CO id="257" dpt="1.001" bits="1" address="0/1/64" name="Switch out with delay" />
+    <CO id="258" dpt="1.001" bits="1" address="0/1/65" name="Switch out with flashing" />
+    <CO id="259" dpt="1.003" bits="1" address="0/2/31" name="Switch time function" />
+    <CO id="260" dpt="1.005" bits="1" address="0/2/32" name="Warning of staircase" />
+    <CO id="261" dpt="7.005" bits="16" address="0/2/33" name="Duration of staircase" />
+    <CO id="262" dpt="1.022" bits="1" address="0/3/21" name="Recall preset" />
+    <CO id="263" dpt="1.022" bits="1" address="0/3/22" name="Store preset" />
+    <CO id="264" dpt="1.002" bits="1" address="0/4/21" name="Input 1 of logic" />
+    <CO id="265" dpt="1.002" bits="1" address="0/4/22" name="Input 2 of logic" />
+    <CO id="266" dpt="18.001" bits="8" address="0/5/31" name="Scene" />
+    <CO id="267" dpt="5.010" bits="8" address="0/5/32" name="Change threshold 1" />
+    <CO id="268" dpt="5.010" bits="8" address="0/5/33" name="Threshold input" />
+    <CO id="269" dpt="1.003" bits="1" address="0/6/21" name="Forced operation" />
+    <CO id="270" dpt="2.001" bits="2" address="0/6/22" name="Forced operation" />
+    <CO id="271" dpt="5.001" bits="8" address="0/1/66" name="Continuous control" />
+    <CO id="272" dpt="1.001" bits="1" address="0/7/71" name="On-Off" />
+    <CO id="273" dpt="5.001" bits="8" address="0/7/72" name="Status (continuous),1 byte" />
+    <CO id="274" dpt="1.001" bits="1" address="0/7/73" name="Status (continuous),1 bit" />
+    <CO id="275" dpt="1.001" bits="1" address="0/7/74" name="Switch status" />
+    <CO id="276" dpt="1.005" bits="1" address="0/7/75" name="Report fault" />
+    <CO id="277" dpt="1.003" bits="1" address="0/7/76" name="Forced operation" />
+    <CO id="278" dpt="1.001" bits="1" address="0/7/77" name="Trigger switch regularly" />
+  </Folder>
+  <Folder name="通道 L">
+    <CO id="279" dpt="1.001" bits="1" address="0/1/67" name="Switch status" />
+    <CO id="280" dpt="1.001" bits="1" address="0/1/68" name="Switch" />
+    <CO id="281" dpt="1.001" bits="1" address="0/1/69" name="Output of staircase lighting" />
+    <CO id="282" dpt="1.001" bits="1" address="0/1/70" name="Switch out with delay" />
+    <CO id="283" dpt="1.001" bits="1" address="0/1/71" name="Switch out with flashing" />
+    <CO id="284" dpt="1.003" bits="1" address="0/2/34" name="Switch time function" />
+    <CO id="285" dpt="1.005" bits="1" address="0/2/35" name="Warning of staircase" />
+    <CO id="286" dpt="7.005" bits="16" address="0/2/36" name="Duration of staircase" />
+    <CO id="287" dpt="1.022" bits="1" address="0/3/23" name="Recall preset" />
+    <CO id="288" dpt="1.022" bits="1" address="0/3/24" name="Store preset" />
+    <CO id="289" dpt="1.002" bits="1" address="0/4/23" name="Input 1 of logic" />
+    <CO id="290" dpt="1.002" bits="1" address="0/4/24" name="Input 2 of logic" />
+    <CO id="291" dpt="18.001" bits="8" address="0/5/34" name="Scene" />
+    <CO id="292" dpt="5.010" bits="8" address="0/5/35" name="Change threshold 1" />
+    <CO id="293" dpt="5.010" bits="8" address="0/5/36" name="Threshold input" />
+    <CO id="294" dpt="1.003" bits="1" address="0/6/23" name="Forced operation" />
+    <CO id="295" dpt="2.001" bits="2" address="0/6/24" name="Forced operation" />
+    <CO id="296" dpt="5.001" bits="8" address="0/1/72" name="Continuous control" />
+    <CO id="297" dpt="1.001" bits="1" address="0/7/78" name="On-Off" />
+    <CO id="298" dpt="5.001" bits="8" address="0/7/79" name="Status (continuous),1 byte" />
+    <CO id="299" dpt="1.001" bits="1" address="0/7/80" name="Status (continuous),1 bit" />
+    <CO id="300" dpt="1.001" bits="1" address="0/7/81" name="Switch status" />
+    <CO id="301" dpt="1.005" bits="1" address="0/7/82" name="Report fault" />
+    <CO id="302" dpt="1.003" bits="1" address="0/7/83" name="Forced operation" />
+    <CO id="303" dpt="1.001" bits="1" address="0/7/84" name="Trigger switch regularly" />
+  </Folder>
+</Bindings>

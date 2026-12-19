@@ -1,0 +1,101 @@
+{
+  "jobs": [
+    {
+      "id": "pir-runtime",
+      "type": "runtime",
+      "device": "PIR",
+      "version": "0337/0081/00",
+      "case": "PIR-30s",
+      "source": "1.1.1",
+      "ga": "0/0/1",
+      "capture": "runtime-startup.txt",
+      "assert": {
+        "count": [
+          3,
+          999
+        ],
+        "interval_ms": [
+          29500,
+          30500
+        ]
+      }
+    },
+    {
+      "id": "pir-window-presence",
+      "type": "pir",
+      "device": "PIR thermostat",
+      "version": "archive 2026-12-12, application revision not recorded",
+      "case": "PIR-BF056-RTC-ARBITRATION",
+      "source": "1.1.1",
+      "ga": "0/6/23",
+      "capture": "pir.json",
+      "assert": {
+        "sequence": [
+          3,
+          1,
+          4,
+          3,
+          1,
+          4,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ch1-switch-18",
+      "type": "switch",
+      "device": "12-fold switch channel 1",
+      "version": "archive 2026-10-12, application revision not recorded",
+      "case": "EITT-SW-18",
+      "source": "not recorded",
+      "ga": "0/1/1",
+      "capture": "switch.json",
+      "assert": {
+        "count": [
+          3,
+          10
+        ],
+        "contains": 1,
+        "alternates": true
+      }
+    },
+    {
+      "id": "ch1-switch-19",
+      "type": "switch",
+      "device": "12-fold switch channel 1",
+      "version": "archive 2026-10-12, application revision not recorded",
+      "case": "EITT-SW-19",
+      "source": "not recorded",
+      "ga": "0/1/1",
+      "capture": "switch.json",
+      "assert": {
+        "count": [
+          2,
+          6
+        ],
+        "contains": 0,
+        "alternates": true
+      }
+    },
+    {
+      "id": "ch1-switch-24",
+      "type": "switch",
+      "device": "12-fold switch channel 1",
+      "version": "archive 2026-10-12, application revision not recorded",
+      "case": "EITT-SW-24",
+      "source": "not recorded",
+      "ga": "0/1/1",
+      "capture": "switch.json",
+      "assert": {
+        "count": [
+          4,
+          20
+        ],
+        "contains": 0,
+        "alternates": true
+      }
+    }
+  ]
+}

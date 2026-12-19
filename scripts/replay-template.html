@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNX · 报文回归对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#163546;font:15px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1130px;margin:auto;padding:32px 22px 60px}
+header,nav,.columns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}header{justify-content:space-between;border-top:4px solid #006360;padding:23px 0 8px}
+small,footer,.muted{color:#516877;font-size:13px}small{display:block;margin-top:4px}h1{font-size:27px;margin:4px 0 0;letter-spacing:.4px}header b{color:#006360;font-size:12px;letter-spacing:2px}
+nav{margin:22px 0 14px}input,button{font:inherit;background:white;color:#174051;border:1px solid #bfd0d8;border-radius:5px;padding:8px 15px}button{cursor:pointer}button b{margin-left:7px;font-size:17px}button:hover{border-color:#006360}button[aria-pressed="true"]{background:#006360;color:white;border-color:#006360}input{margin-left:auto;width:252px;max-width:100%}
+details{margin:9px 0;background:white;border-radius:6px;border:1px solid #cfdee4;overflow:hidden}summary{display:grid;grid-template-columns:1.25fr .7fr .96fr 1.23fr;gap:14px;cursor:pointer;align-items:center;padding:16px 22px 16px 45px;position:relative}summary::-webkit-details-marker{display:none}summary:hover{background:#f8fbfb}summary:before{content:"›";position:absolute;left:18px;top:20px;font-size:22px;color:#00716d}details[open] summary:before{transform:rotate(90deg)}summary span{overflow-wrap:anywhere}
+strong{display:inline-block;border-radius:4px;padding:1px 10px;font-size:14px}.PASS{background:#e1f5ed;color:#026145}.FAIL,.reason{background:#fff1ed;color:#a13320}.ERROR{background:#fff4d5;color:#864900}
+article{border-top:1px solid #e4ecef;padding:16px 22px}.reason{padding:10px 14px;border-left:3px solid #ce4a31}
+.columns{align-items:stretch;margin-top:16px;gap:22px}section{flex:1;min-width:180px;overflow-wrap:anywhere}section p{margin:3px 0;font-size:14px}h3{font-size:14px;color:#006360;margin:0 0 8px}footer{margin-top:14px;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 9px;text-align:left;border-bottom:1px solid #e4ecef}th{position:sticky;top:0;background:#e7f1f3}.frames{max-height:280px;overflow:auto;margin-top:16px}
+@media(max-width:760px){main{padding:14px 10px}summary{grid-template-columns:1fr 1fr;padding-left:32px}summary:before{left:10px}nav{gap:6px}button{padding:6px 10px}input{width:100%}.columns{display:block}section{margin:12px 0}article{padding:12px}}
+@media print{nav{display:none}details{break-inside:avoid}.frames{max-height:none}}
+</style>
+</head><body><main>
+<header><div><b>KNX　 /　 COMMUNICATION KIT</b><h1>报文回归对比</h1></div><div class="muted">离线回放　·　{{time}}</div></header>
+<div class="muted">结果来自已保存的报文。不同条件下的结果变化不能直接归因于版本。点击用例展开数据和判定规则。</div>
+<nav>{{metrics}}<input type="search" placeholder="搜索设备、用例或组地址" aria-label="搜索设备、用例或组地址"></nav>
+<div class="muted">{{notes}}</div>
+<div id="rows">{{cards}}</div>
+<p id="empty" hidden>没有匹配的用例。</p>
+<script>
+const filters=[...document.querySelectorAll("nav button")],rows=[...document.querySelectorAll("details")],q=document.querySelector("input");
+let mode="all";
+function render(){
+ for(const b of filters)b.setAttribute("aria-pressed",String(b.dataset.filter===mode));
+ for(const r of rows)r.hidden=!(mode==="all"||mode===r.dataset.state)||!r.textContent.toLowerCase().includes(q.value.trim().toLowerCase());
+ document.getElementById("empty").hidden=rows.some(r=>!r.hidden);
+}
+for(const b of filters)b.onclick=()=>{mode=b.dataset.filter;render()};
+q.oninput=render;render();
+</script></main></body></html>
