@@ -14,7 +14,7 @@ import tuwien.auto.calimero.link.medium.TPSettings;
 import tuwien.auto.calimero.process.ProcessCommunicatorImpl;
 import tuwien.auto.calimero.serial.usb.UsbConnectionFactory;
 
-/** One addressed group operation. No management client or download commands. */
+/** Group operations and opt-in, read-only workspace identification. No download commands. */
 public final class GroupOnce {
     record Request(GroupAddress group,String dpt,DPTXlator data,GroupAddress sending,IndividualAddress source) {}
     interface Bus {
@@ -128,11 +128,16 @@ public final class GroupOnce {
         }catch(KNXTimeoutException | TimeoutException ex){return "RESULT|TIMEOUT|";}
         catch(Exception ex){return "RESULT|ERROR|"+ex.getClass().getSimpleName();}
     }
-    public static void main(String[] args){
+    interface Lookup {
+        String read(String line,KNXNetworkLink link,PrintWriter out);
+    }
+    public static void main(String[] args){serve(args,null);}
+    static void serve(String[] args,Lookup lookup){
         var out=new PrintWriter(System.out,true,StandardCharsets.UTF_8);
         try{
             var input=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8));
-            boolean watch=args.length==1 && "--monitor".equals(args[0]);
+            boolean workspace=lookup!=null;
+            boolean watch=workspace || args.length==1 && "--monitor".equals(args[0]);
             Request request;
             try{request=watch?null:parse(input.readLine());}
             catch(Exception invalid){out.println("RESULT|INVALID|"+invalid.getMessage());return;}
@@ -147,6 +152,9 @@ public final class GroupOnce {
                         out.println("MONITOR|READY");
                         for(String line;(line=input.readLine())!=null && !line.equals("QUIT");){
                             if(!link.isOpen())break;
+                            if(workspace && (line.startsWith("FIND ") || line.startsWith("IDENTIFY ") || line.startsWith("SNAPSHOT "))){
+                                out.println(lookup.read(line,link,out));continue;
+                            }
                             Request op;
                             try{op=parse(line);}
                             catch(Exception invalid){out.println("RESULT|INVALID|"+invalid.getClass().getSimpleName());continue;}

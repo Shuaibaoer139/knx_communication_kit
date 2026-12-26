@@ -80,6 +80,7 @@ public final class MergedCommission {
         public void property(int i,int pid,byte[] b)throws Exception{
             require(i>=1 && i<=4 && pid==5,"LAYOUT_PROPERTY");mc.writeProperty(dest,i,pid,1,1,b);
         }
+        int used(int index){return layout.segment(index).used();}
         private int memoryAddress(int i,int offset,int length){
             require(layout!=null,"LAYOUT_NOT_CHECKED");
             return layout.segment(i).address(offset,length);

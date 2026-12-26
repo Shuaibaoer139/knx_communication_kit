@@ -17,7 +17,8 @@ namespace KnxGroupMonitor
         private readonly CheckBox liveOnly = new CheckBox();
         private readonly Label counter = new Label(), status = new Label(), current = new Label(), diff = new Label(), source = new Label();
         private readonly DataGridView grid = new DataGridView();
-        private readonly string java, cp, address, configuredTool, configuredUsb;
+        private readonly string java, cp, defaultAddress, configuredTool, configuredUsb;
+        private string address;
         private readonly bool interfaceOk;
         private bool loadingInstance;
         private string lastLog;
@@ -25,7 +26,6 @@ namespace KnxGroupMonitor
         private bool busy;
         internal bool ReadOnOpen;
         internal string StoreOnOpen;
-        private static string lastFile;
         private ApplicationSummary App { get { return apps.SelectedItem as ApplicationSummary; } }
         private int Period { get { return sample == null ? 0 : sample[1]; } }
         private int Goal { get { return choice.SelectedIndex == 0 ? 15 : choice.SelectedIndex == 1 ? 30 : 0; } }
@@ -65,8 +65,12 @@ namespace KnxGroupMonitor
         }
 
         public ParameterEditor(string java, string cp, string address, string tool, string usb, string initial)
+            : this(java,cp,address,tool,usb,initial,new ProductHistory(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"KnxCommunicationKit","recent.txt"))){}
+        internal ParameterEditor(string java,string cp,string address,string tool,string usb,string initial,ProductHistory storage)
         {
-            this.java = java; this.cp = cp; this.address = address;
+            history=storage;
+            this.java = java; this.cp = cp; this.address = defaultAddress = address;
             configuredTool=tool;configuredUsb=usb;
             interfaceOk = tool == "1.0.65" && !String.IsNullOrWhiteSpace(usb);
             Text = "KNX  ·  设备配置";
@@ -154,6 +158,7 @@ namespace KnxGroupMonitor
             Put(shell,host,0,2);
             host.Controls.Add(body);
             SetupFunctions(host);
+            SetupHome(host);
             var left = LayoutGrid(new int[]{0}, new int[]{43,0,35});
             left.Margin = new Padding(0,0,11,0);
             Put(body, left, 1, 0);
@@ -195,12 +200,9 @@ namespace KnxGroupMonitor
             status.AutoEllipsis = true;
             status.Padding=new Padding(13,0,6,0);
             Put(shell,status,0,3);
-            open.Click += delegate {
-                if (!ConfirmDiscard()) return;
-                using (var f = new OpenFileDialog {Filter="KNX 和本地工程|*.knxwork;*.knxprod;*.knxproj;*.mtxml"})
-                    if (f.ShowDialog(this) == DialogResult.OK) LoadProduct(f.FileName);
-            };
+            open.Click += delegate {OpenOptions();};
             apps.SelectedIndexChanged += delegate {
+                if(showingHome && App!=null)DisplayHome(false);
                 loadingInstance=true;
                 mergedAddress=null;
                 instance.Items.Clear(); instance.Items.Add(Model!=null && Model.IsRegisteredMerged?"产品默认配置 · 目标 "+address:"产品默认配置");
@@ -230,8 +232,8 @@ namespace KnxGroupMonitor
                 Rectangle area = Screen.FromControl(this).WorkingArea;
                 if ((Width > area.Width || Height > area.Height) && ShowInTaskbar)
                     WindowState = FormWindowState.Maximized;
-                string path = String.IsNullOrWhiteSpace(initial) ? lastFile : initial;
-                if (!String.IsNullOrEmpty(path)) LoadProduct(path);
+                if (!String.IsNullOrWhiteSpace(initial)) LoadProduct(initial);
+                else DisplayHome(true);
             };
         }
 
@@ -267,17 +269,15 @@ namespace KnxGroupMonitor
         internal bool ChannelsOnOpen;
         internal string MemoryOnOpen;
         internal int PresetOnOpen;
-        private void LoadProduct(string path)
+        private void LoadProduct(string path,FoundDevice device=null)
         {
-            if (busy) return;
-            apps.Items.Clear();
-            ResetSample();
-            RebuildTree(true);
-            source.Text = Path.GetFileName(path);
+            if (busy || searching) return;
+            ApplicationSummary selected=null;
             SetBusy(true,"正在读取应用和参数定义…");
             var worker = new BackgroundWorker();
             worker.DoWork += delegate(object s, DoWorkEventArgs e) {
                 var file=PackageSummary.Read(path);
+                if(device!=null)selected=device.Match(file);
                 var demo=DemoProduct.MatchProject(path);
                 if(demo!=null)foreach(var app in file.Applications)if(app.Id==demo.AppId)app.Demo=demo;
                 e.Result=file;
@@ -288,6 +288,17 @@ namespace KnxGroupMonitor
                 if (e.Error == null)
                 {
                     var file = (PackageSummary)e.Result;
+                    if(file.Applications.Count==0){
+                        SetBusy(false,"未找到应用定义，原工程已保留。");
+                        if(showingHome)deviceHint.Text=status.Text;
+                        return;
+                    }
+                    address=device==null?defaultAddress:device.Address;
+                    apps.Items.Clear(); ResetSample(); RebuildTree(true);
+                    source.Text=Path.GetFileName(path);
+                    if(device!=null)history.LastAddress=device.Address;
+                    if(ShowInTaskbar || device!=null)history.Remember(file);
+                    DisplayHome(false);
                     if(!String.IsNullOrEmpty(StoreOnOpen) && file.Applications.Count==1)
                     {
                         var product=file.Applications[0];
@@ -299,12 +310,22 @@ namespace KnxGroupMonitor
                     }
                     StoreOnOpen=null;
                     foreach (var app in file.Applications) apps.Items.Add(app);
-                    if (apps.Items.Count == 1) apps.SelectedIndex = 0;
-                    if (apps.Items.Count > 0) lastFile = path;
+                    if(selected!=null)apps.SelectedItem=selected;
+                    else if (apps.Items.Count == 1) apps.SelectedIndex = 0;
                 }
                 SetBusy(false,null);
                 RefreshRows();
-                if (e.Error != null) status.Text = "读取失败    " + e.Error.Message;
+                if (e.Error != null) {
+                    status.Text="读取失败    "+e.Error.GetBaseException().Message;
+                    if(showingHome){
+                        if(device!=null) {
+                            history.Entries.RemoveAll(h=>String.Equals(h.File,path,StringComparison.OrdinalIgnoreCase) && h.Matches(device));
+                            RenderDevices();
+                        }
+                        deviceHint.Text=status.Text;
+                    }
+                    else if(App==null){DisplayHome(true);deviceHint.Text=status.Text;}
+                }
                 else if (apps.Items.Count == 0) status.Text = "文件中没有应用定义，请打开含应用的工程或 ApplicationProgram MTXML。";
                 else if (apps.SelectedIndex < 0) status.Text = "工程含多个应用，请从上方列表中选择。";
                 else {
@@ -332,6 +353,9 @@ namespace KnxGroupMonitor
                         if (AutoFull && Model.VerifiedSource) Transfer(false);
                         else Execute(0);
                     }
+                }
+                if(selected!=null && e.Error==null){
+                    status.Text=address+"  应用匹配，显示"+(Model.Project==null?"产品默认值":"工程设定值")+"，尚未读取设备参数。";
                 }
                 ReadOnOpen = ChannelsOnOpen = false;
                 MemoryOnOpen=null;
@@ -382,7 +406,7 @@ namespace KnxGroupMonitor
 
         private void ResetSample()
         {
-            if(Model!=null)Model.Downloaded=null;
+            if(Model!=null){Model.Downloaded=null;Model.MergedIdentity=null;}
             profile = null;
             previous = null;
             sample = null;
@@ -422,9 +446,10 @@ namespace KnxGroupMonitor
                 "周期无变化。仅监听运行状态报文。" :
                 String.Format("{0} 秒  →  {1} 秒     ·     1 个字节\r\n0x2299       0x{0:X2}  →  0x{1:X2}",Period,Goal);
             if(sample!=null && Period!=15 && Period!=30) diff.Text="当前值不适用快速验证，请使用差异下载。";
+            if(showingHome && !communication && !busy)return;
             if (!busy) status.Text=App==null?"打开产品或工程开始配置。":HasSession?"通信接口已打开。":
                 Full?"已读取设备配置。":ProjectDownload && (Model.IsDimmer || Model.MergedLayout(App))?
-                (Model.Downloaded==null?"本地配置    ·    首次请使用全部下载，成功后可部分下载。":"本窗口已有下载记录，可使用部分下载。"):!eligible?"离线配置    ·    此应用未开放在线下载。":"本地工程    ·    参数和绑定更改保存在草稿中。";
+                (Model.Downloaded==null?"本地配置    ·    读取设备或全部下载后可部分下载。":"本窗口已有下载记录，可使用部分下载。"):!eligible?"离线配置    ·    此应用未开放在线下载。":"本地工程    ·    参数和绑定更改保存在草稿中。";
         }
 
         private void Execute(int target)

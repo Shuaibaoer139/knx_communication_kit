@@ -36,7 +36,7 @@ namespace KnxGroupMonitor
                 status.Text="目标与工程实例地址不一致。";return false;
             }
             if(partial && (Model.MergedIdentity==null || !Model.MergedIdentity.StartsWith(value+"|"))){
-                status.Text="此目标缺少已确认的配置，请先使用全部下载。";return false;
+                status.Text="此目标缺少已确认的配置，请先完整读取设备或使用全部下载。";return false;
             }
             mergedAddress=value;
             if(instance.SelectedIndex==0 && !Object.Equals(instance.Items[0],"产品默认配置 · 目标 "+value)){

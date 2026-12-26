@@ -178,15 +178,23 @@ namespace KnxGroupMonitor
                 status.Text=monitorResult==null?s.Model+" "+s.AdapterId+" 已连接。可在左侧读写，切换到通信页查看报文。":
                     monitorResult+"    "+s.Model+" 监听已恢复。";
                 monitorResult=null;
+                if(showingHome && !communication)status.Text=s.Model+" 已连接，查找设备或切换到通信页查看报文。";
+                ReadyForSearch(s);
             }
             GroupSample sample;int received=0;
-            while(received<4000 && s.Next(out sample)){CaptureFrame(sample);received++;}
+            bool newSource=false;
+            while(received<4000 && s.Next(out sample)){
+                if(sample.Flow=="RX" && SystemBDefinition.ValidTarget(sample.Source,configuredTool) && heard.Add(sample.Source))newSource=true;
+                CaptureFrame(sample);received++;
+            }
+            if(newSource && showingHome)RenderDevices();
             if(received>0)FilterFrames();
             if(s.Ended){
                 poll.Stop();discarded+=s.Dropped;lastDebugError=s.Issue;debugging=null;connected=false;
                 frozen=false;debugScope.Enabled=true;freezeLog.Text="暂停显示";SyncMonitor();
                 status.Text=(monitorResult==null?"":monitorResult+"    ")+(lastDebugError??"已关闭连接，保留当前报文。");
                 monitorResult=null;
+                SearchDisconnected();
                 ResumeAfterRelease();
                 if(s.Both && !s.Closing && !busy && !IsDisposed)ChooseMonitor();
             }

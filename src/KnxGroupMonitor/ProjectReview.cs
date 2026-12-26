@@ -25,6 +25,10 @@ namespace KnxGroupMonitor
                     if(x.Depth<=depth)list=null;
                     if(x.Depth<=maskDepth)mask=null;
                     if(x.Depth<=legacy)legacy=-1;
+                    if(x.LocalName=="Manufacturer"){
+                        var id=x.GetAttribute("Id");
+                        if(!String.IsNullOrEmpty(id))vendorNames[id]=ShortText(x.GetAttribute("Name"));
+                    }
                     if(x.LocalName=="MaskVersion") {mask=x.GetAttribute("Id");maskDepth=x.Depth;}
                     if(mask==null)continue;
                     if(x.LocalName=="HawkConfigurationData" && x.GetAttribute("LegacyVersion")!=null)legacy=x.Depth;

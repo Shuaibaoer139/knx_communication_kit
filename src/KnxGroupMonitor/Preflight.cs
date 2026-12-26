@@ -65,7 +65,7 @@ namespace KnxGroupMonitor
                         }
                         if (Regex.IsMatch(path, @"^P-[^/]+\.ZIP$")) result.NestedProject = true;
                         bool topology = Regex.IsMatch(path, @"^P-[^/]+/[0-9]+\.XML$");
-                        if (!topology && !Regex.IsMatch(path, @"^M-[^/]+/(HARDWARE|M-[^/]+_A-[^/]+)\.XML$"))
+                        if (!topology && !Regex.IsMatch(path, @"^M-[^/]+/(HARDWARE|CATALOG|M-[^/]+_A-[^/]+)\.XML$"))
                             continue;
                         // Two verified RS485/232 applications are ~63 MiB after extraction.
                         long maximum=Limit;
@@ -144,6 +144,7 @@ namespace KnxGroupMonitor
                             translated.Chinese = (xml.GetAttribute("Text") ?? "").Trim();
                         continue;
                     }
+                    if(!topology && (tag=="Product" || tag=="CatalogItem"))CatalogElement(xml);
                     part.Element(xml,topology,this);
                     if (topology)
                     {

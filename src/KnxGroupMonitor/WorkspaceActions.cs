@@ -74,7 +74,8 @@ namespace KnxGroupMonitor
                 if(dlg.ShowDialog(this)!=DialogResult.OK)return;
                 try {
                     PackageSummary.SaveWorkspace(dlg.FileName,App,Model.MergedLayout(App)?CurrentMergedAddress:address,Full?tables:null);
-                    lastFile=dlg.FileName;UpdateSummary();status.Text="本地工程已保存    "+dlg.FileName;
+                    history.Remember(dlg.FileName,new[]{App.Mask+"/"+Model.Layout.Application});
+                    UpdateSummary();status.Text="本地工程已保存    "+dlg.FileName;
                 } catch(Exception e){status.Text="保存失败    "+e.Message;}
             }
         }

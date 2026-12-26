@@ -39,7 +39,7 @@ namespace KnxGroupMonitor
 
             var commands=projectTools=LayoutGrid(new[]{102,88,0,222,120,119,55},new[]{56});
             commands.Padding=new Padding(12,0,12,0);
-            Style(open,"打开工程",false);Style(saveLocal,"保存",false);
+            Style(open,"打开  ▾",false);Style(saveLocal,"保存",false);
             saveLocal.Click+=delegate{SaveWorkspace();};
             apps.DropDownStyle=ComboBoxStyle.DropDownList;
             apps.Margin=new Padding(9,15,8,4);instance.Margin=new Padding(3,15,10,4);
@@ -62,7 +62,7 @@ namespace KnxGroupMonitor
             Put(commands,xmlButton,4,0);Put(commands,downloadMenu,5,0);Put(commands,more,6,0);Put(shell,commands,0,1);
             readFull.Click+=delegate{Transfer(false);};
             toolsMenu.Font=Font;
-            toolsMenu.Items.Add("完整读取设备",null,delegate{Transfer(false);});
+            toolsMenu.Items.Add("完整读取设备",null,delegate{ReadCurrentDevice();});
             toolsMenu.Items.Add("快速读取设备",null,delegate{Execute(0);});
             toolsMenu.Items.Add(new ToolStripSeparator());
             toolsMenu.Items.Add(fromEts);toolsMenu.Items.Add(objectsButton);toolsMenu.Items.Add(review);
@@ -104,6 +104,7 @@ namespace KnxGroupMonitor
                 (comm?configurationView:communicationView).Visible=false;
             }finally{rightHost.ResumeLayout(true);workspaceShell.ResumeLayout(true);}
             PaintTabs();
+            ApplyHome();
             if(Commissioning){FilterFrames();ShowCommissionProgress();return;}
             if(comm){FilterFrames();status.Text=connected?"正在监听。切换到工程页后仍会接收报文。":"点击右上角 Open 连接总线。";}
             else status.Text=connected?"通信保持打开，左侧可直接读写。":"本地工程    ·    需要收发报文时点击 Open。";
@@ -128,12 +129,22 @@ namespace KnxGroupMonitor
             connectionState.Text=Commissioning?"●  正在下载":HasSession?(debugging.Closing?"●  关闭中":connected?"●  "+debugging.Model+" 已连接":"●  连接中"):lastDebugError==null?"●  未连接":"●  "+KitUsbChoice.Summary(lastDebugError);
             hints.SetToolTip(connectionState,connected && HasSession?debugging.Model+" "+debugging.AdapterId:
                 lastDebugError??"点击 Open 识别 GVS 或 LHT 接口。");
+            HomeActions();
+            if(showingHome && !communication)projectFile.Text="";
+            else if(!Commissioning && App!=null){
+                string origin=Model.Downloaded!=null?(Model.Downloaded.Source=="设备读取"?"设备读值":"上次下载"):
+                    Full?"设备读值":Model.Project==null?"产品默认值":"工程设定值";
+                if(Model.Draft.Count!=0 || Model.LinksUnsaved)origin+=" · 已修改";
+                projectFile.Text=source.Text+"  ·  "+origin;
+            }
             connectionState.ForeColor=connected?accent:lastDebugError==null?Color.SlateGray:Color.Firebrick;
         }
         private void ShowTools(){
             if(busy)return;
             bool offline=!HasSession && App!=null;
-            toolsMenu.Items[0].Enabled=toolsMenu.Items[1].Enabled=offline && Eligible;
+            toolsMenu.Items[1].Enabled=offline && Eligible;
+            toolsMenu.Items[0].Enabled=offline && Eligible || (App!=null && Model.MergedLayout(App) && interfaceOk &&
+                (!HasSession || debugging.Ready));
             fromEts.Enabled=objectsButton.Enabled=review.Enabled=offline;
             toolsMenu.Items[6].Enabled=offline;toolsMenu.Items[6].Text=advanced?"返回功能视图":"高级表格";
             toolsMenu.Items[7].Enabled=offline;toolsMenu.Items[8].Enabled=!HasSession;

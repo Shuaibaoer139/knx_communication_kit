@@ -79,6 +79,7 @@ namespace KnxGroupMonitor
         volatile bool ready,closing,ended;
         volatile string issue;
         internal volatile string AdapterId;
+        internal volatile string ReadProgress;
         internal volatile string Model="USB";
         internal volatile bool Both;
         internal readonly string Selector;
@@ -93,7 +94,7 @@ namespace KnxGroupMonitor
         internal bool Next(out GroupSample sample){return incoming.TryDequeue(out sample);}
         internal DebugSession(string java,string cp,string selector="auto"){
             Selector=String.IsNullOrWhiteSpace(selector)?"auto":selector.Trim();
-            var setup=new ProcessStartInfo(java,"-cp \""+cp+"\" GroupOnce --monitor"){
+            var setup=new ProcessStartInfo(java,"-cp \""+cp+"\" WorkspaceMonitor"){
                 UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,
                 RedirectStandardInput=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8
             };
@@ -129,6 +130,12 @@ namespace KnxGroupMonitor
                         }
                         continue;
                     }
+                    if(line.StartsWith("READING|",StringComparison.Ordinal)){
+                        var values=line.Split('|');int i;
+                        if(values.Length==4 && Int32.TryParse(values[1],out i) && i>0 && i<=4)
+                            ReadProgress="读取"+new[]{"","组地址表","关联表","通信对象表","参数区"}[i]+"    "+values[2]+" / "+values[3]+" 字节";
+                        continue;
+                    }
                     if(line.StartsWith("RESULT|",StringComparison.Ordinal)){
                         lock(gate){
                             if(pending!=null){pending.TrySetResult(line);pending=null;}
@@ -158,15 +165,16 @@ namespace KnxGroupMonitor
             child.StandardInput.BaseStream.Write(bytes,0,bytes.Length);
             child.StandardInput.BaseStream.Flush();
         }
-        internal string Exchange(string line){
+        internal string Exchange(string line){return Exchange(line,15000);}
+        internal string Exchange(string line,int timeout){
             TaskCompletionSource<string> action;
             lock(gate){
                 if(!Ready || pending!=null)throw new InvalidOperationException("调试接口未就绪或正忙。");
                 pending=action=new TaskCompletionSource<string>();
                 try{WriteLine(line);}catch{pending=null;Stop();throw;}
             }
-            if(action.Task.Wait(15000))return action.Task.Result;
-            issue="组通信等待超时，已停止调试。";Stop();
+            if(action.Task.Wait(timeout))return action.Task.Result;
+            issue="接口等待超时，已断开连接。";Stop();
             return "RESULT|TIMEOUT|";
         }
         internal void CheckStartup(){

@@ -20,7 +20,7 @@ internal class DebugPanelTest
     }
     static void Check(bool ok,string what){if(!ok)throw new Exception(what);Console.WriteLine("PASS "+what);}
     static int Stub(string[] args){
-        if(args.Length!=4 || args[2]!="GroupOnce" || args[3]!="--monitor")return 1;
+        if(args.Length!=3 || args[2]!="WorkspaceMonitor")return 1;
         if(args[1]=="missing"){
             Console.WriteLine("RESULT|USB|NONE");return 0;
         }

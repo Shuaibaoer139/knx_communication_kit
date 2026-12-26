@@ -101,6 +101,32 @@ namespace KnxGroupMonitor
                 throw new InvalidDataException("请核对 B/C 延迟和存在保持时间。");
         }
 
+        // Read snapshots and downloads share a baseline only if the editor can reproduce
+        // every byte. A default value or a hidden parameter must never silently replace data.
+        internal void AcceptSnapshot(ApplicationSummary app,string address,string reply){
+            string[] parts=reply.Split('|');
+            if(!MergedLayout(app) || parts.Length!=9 || parts[0]!="RESULT" || parts[1]!="IMAGE" ||
+               parts[2]!=address || parts[3]!=Layout.Application ||
+               !System.Text.RegularExpressions.Regex.IsMatch(parts[4],@"\A0085[0-9A-F]{8}\z"))
+                throw new InvalidDataException("读取未完成，请核对设备、应用与连接。");
+            if(Draft.Count!=0 || StagedLinks!=null)
+                throw new InvalidDataException("请先保存本地修改，再读取设备。");
+            var par=Convert.FromBase64String(parts[8]);
+            var tables=Convert.FromBase64String(parts[5]).Concat(Convert.FromBase64String(parts[6]))
+                .Concat(Convert.FromBase64String(parts[7])).ToArray();
+            if(par.Length!=Layout.Parameters)throw new InvalidDataException("设备参数长度不匹配。");
+            var previous=Downloaded;
+            try{
+                Downloaded=new ApplicationImage{Parameters=par,Tables=tables,Source="设备读取"};
+                var rebuilt=MergedImage(app,false);
+                if(!par.SequenceEqual(rebuilt.Parameters) || !tables.SequenceEqual(rebuilt.Tables))
+                    throw new InvalidDataException("当前库不能完整还原实机配置。已保留原页面，未替换下载基线。");
+                MergedIdentity=address+"|07B0|"+parts[3]+"|"+parts[4];
+            }catch{
+                Downloaded=previous;Recalculate(null);throw;
+            }
+        }
+
         // Materialize the database image. Non-union fields have static defaults;
         // only active union members and instantiated module slots own storage.
         internal ApplicationImage MergedImage(ApplicationSummary app,bool partial){

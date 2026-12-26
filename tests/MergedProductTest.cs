@@ -64,6 +64,18 @@ internal static class MergedProductTest
         var original=m.MergedImage(app,false);
         Check(original,"F27DE3811B80CDE3D1BB7C29EB99DB0FE376F490F86677F666C942BB75797B49","3FE3D81F44ADE0B2ADA4F81CD879270B4191FA2ABD1CAF7BC210206D96F2AF3C");
         original.Save(Path.Combine(root,"original"));
+        var blocks=BindingTables.Parse(original.Tables);
+        string response="RESULT|IMAGE|1.1.2|008500B310|008500010203|"+
+            String.Join("|",new[]{blocks.Adt,blocks.Ast,blocks.Cot,original.Parameters}.Select(v=>Convert.ToBase64String(v)));
+        Refuse(()=>m.AcceptSnapshot(app,"1.1.3",response));
+        m.AcceptSnapshot(app,"1.1.2",response);
+        Expect(LoadRecipe.Select(m.MergedImage(app,true),true)=="none","readback false differences");
+        var prior=m.Downloaded;
+        var changed=(byte[])original.Parameters.Clone();
+        changed[changed.Length-1]^=1;
+        Refuse(()=>m.AcceptSnapshot(app,"1.1.2",response.Substring(0,response.LastIndexOf('|')+1)+Convert.ToBase64String(changed)));
+        Expect(m.Downloaded==prior,"lost original snapshot");
+        m.Downloaded=null;m.MergedIdentity=null;m.Recalculate(null);
         Set(m,"P-2","5");
         new FolderBindings(m,null,null).Bind(1,"6/0/1");
         var full=m.MergedImage(app,false);

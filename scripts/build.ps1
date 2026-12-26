@@ -39,7 +39,7 @@ if ($LASTEXITCODE -ne 0) {
 & $javac -encoding UTF-8 -cp "$patchClasses;$libs" -d $monitorClasses `
     (Join-Path $root "src\CalimeroGroupMonitor\KitUsb.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\CalimeroGroupMonitor.java") `
-    (Join-Path $root "src\CalimeroGroupMonitor\GroupOnce.java") `
+    (Join-Path $root "src\CalimeroGroupMonitor\GroupOnce.java") (Join-Path $root "src\CalimeroGroupMonitor\WorkspaceMonitor.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\DemoDatabaseLoad.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\PirCycleTrial.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\PirProjectLoad.java") `
@@ -71,7 +71,7 @@ $references = @(
     (Join-Path $root "src\KnxGroupMonitor\Preflight.cs") `
     (Join-Path $root "src\KnxGroupMonitor\ParameterEditor.cs") `
     (Join-Path $root "src\KnxGroupMonitor\DynamicModel.cs") `
-    (Join-Path $root "src\KnxGroupMonitor\ParameterCodec.cs") (Join-Path $root "src\KnxGroupMonitor\MergedProduct.cs") (Join-Path $root "src\KnxGroupMonitor\SystemBDefinition.cs") (Join-Path $root "src\KnxGroupMonitor\SystemBProcedure.cs") (Join-Path $root "src\KnxGroupMonitor\LayoutInspector.cs") `
+    (Join-Path $root "src\KnxGroupMonitor\ParameterCodec.cs") (Join-Path $root "src\KnxGroupMonitor\MergedProduct.cs") (Join-Path $root "src\KnxGroupMonitor\SystemBDefinition.cs") (Join-Path $root "src\KnxGroupMonitor\SystemBProcedure.cs") (Join-Path $root "src\KnxGroupMonitor\LayoutInspector.cs") (Join-Path $root "src\KnxGroupMonitor\DeviceHome.cs") (Join-Path $root "src\KnxGroupMonitor\ProductHistory.cs") (Join-Path $root "src\KnxGroupMonitor\ProductCatalog.cs") `
     (Join-Path $root "src\KnxGroupMonitor\ParameterTransfer.cs") `
     (Join-Path $root "src\KnxGroupMonitor\TransferPanel.cs") `
     (Join-Path $root "src\KnxGroupMonitor\DynamicPanel.cs") `
