@@ -97,7 +97,7 @@ namespace KnxGroupMonitor
                     w.WriteStartElement("KnxWorkspace");
                     w.WriteAttributeString("format","1");w.WriteAttributeString("application",app.Id);
                     w.WriteAttributeString("hash",m.SourceHash);w.WriteAttributeString("mask",app.Mask);
-                    w.WriteAttributeString("address",m.Project!=null && m.Project.Address!=null ? m.Project.Address:address);
+                    w.WriteAttributeString("address",m.Project!=null && !String.IsNullOrEmpty(m.Project.Address) ? m.Project.Address:address);
                     foreach(string id in m.HardwareIds)Map(w,"Hardware",id,"");
                     var values=new Dictionary<string,string>(m.WorkspaceValues);
                     if(m.Project!=null)foreach(var pair in m.Project.Values)values[pair.Key]=pair.Value;

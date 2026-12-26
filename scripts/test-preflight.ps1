@@ -33,7 +33,7 @@ $exe = Join-Path $build 'PreflightTests.exe'
     (Join-Path $root 'src\KnxGroupMonitor\RegressionWindow.cs') `
     (Join-Path $root 'src\KnxGroupMonitor\ParameterEditor.cs') `
     (Join-Path $root 'src\KnxGroupMonitor\DynamicModel.cs') (Join-Path $root 'src\KnxGroupMonitor\DynamicPanel.cs') `
-    (Join-Path $root 'src\KnxGroupMonitor\ParameterCodec.cs') (Join-Path $root 'src\KnxGroupMonitor\ParameterTransfer.cs') (Join-Path $root 'src\KnxGroupMonitor\TransferPanel.cs') `
+    (Join-Path $root 'src\KnxGroupMonitor\ParameterCodec.cs') (Join-Path $root 'src\KnxGroupMonitor\MergedProduct.cs') (Join-Path $root 'src\KnxGroupMonitor\SystemBDefinition.cs') (Join-Path $root 'src\KnxGroupMonitor\SystemBProcedure.cs') (Join-Path $root 'src\KnxGroupMonitor\LayoutInspector.cs') (Join-Path $root 'src\KnxGroupMonitor\ParameterTransfer.cs') (Join-Path $root 'src\KnxGroupMonitor\TransferPanel.cs') `
     (Join-Path $root 'src\KnxGroupMonitor\CompiledProject.cs') (Join-Path $root 'src\KnxGroupMonitor\Workspace.cs') (Join-Path $root 'src\KnxGroupMonitor\WorkspaceActions.cs') `
     (Join-Path $root 'src\KnxGroupMonitor\ApplicationImage.cs') (Join-Path $root 'src\KnxGroupMonitor\ReloadWindow.cs') `
     (Join-Path $root 'src\KnxGroupMonitor\EtsInstance.cs') `
@@ -63,7 +63,7 @@ if ($PirProject) {
         (Join-Path $root 'src\KnxGroupMonitor\DemoCatalog.cs') (Join-Path $root 'src\KnxGroupMonitor\DemoWindow.cs') `
         (Join-Path $root 'src\KnxGroupMonitor\Preflight.cs') (Join-Path $root 'src\KnxGroupMonitor\ParameterEditor.cs') `
         (Join-Path $root 'src\KnxGroupMonitor\DynamicModel.cs') (Join-Path $root 'src\KnxGroupMonitor\DynamicPanel.cs') `
-        (Join-Path $root 'src\KnxGroupMonitor\ParameterCodec.cs') (Join-Path $root 'src\KnxGroupMonitor\ParameterTransfer.cs') (Join-Path $root 'src\KnxGroupMonitor\TransferPanel.cs') `
+        (Join-Path $root 'src\KnxGroupMonitor\ParameterCodec.cs') (Join-Path $root 'src\KnxGroupMonitor\MergedProduct.cs') (Join-Path $root 'src\KnxGroupMonitor\SystemBDefinition.cs') (Join-Path $root 'src\KnxGroupMonitor\SystemBProcedure.cs') (Join-Path $root 'src\KnxGroupMonitor\LayoutInspector.cs') (Join-Path $root 'src\KnxGroupMonitor\ParameterTransfer.cs') (Join-Path $root 'src\KnxGroupMonitor\TransferPanel.cs') `
         (Join-Path $root 'src\KnxGroupMonitor\CompiledProject.cs') (Join-Path $root 'src\KnxGroupMonitor\Workspace.cs') (Join-Path $root 'src\KnxGroupMonitor\WorkspaceActions.cs') `
         (Join-Path $root 'src\KnxGroupMonitor\ApplicationImage.cs') (Join-Path $root 'src\KnxGroupMonitor\ReloadWindow.cs') `
         (Join-Path $root 'src\KnxGroupMonitor\EtsInstance.cs') `

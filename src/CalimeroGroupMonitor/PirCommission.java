@@ -15,7 +15,10 @@ import tuwien.auto.calimero.serial.usb.UsbConnectionFactory;
 public final class PirCommission {
     static final IndividualAddress TARGET=PirCycleTrial.TARGET;
     static final String PROFILE="07B0/0337/30303030303030303430/0037FFFFFF01/0337008100/FFFFFFFFFFFF";
+    static final String DIMMER_PROFILE="07B0/0337/30303030303030303330/0037FFFFFF01/0337F02301/FFFFFFFFFFFF";
+    static final String DIMMER_V2_PROFILE=DIMMER_PROFILE.replace("0337F02301","0337F02302");
     interface Line {
+        default String expected(){return PROFILE;}
         String profile(IndividualAddress address)throws Exception; // null only when DD0 times out
         boolean mode(IndividualAddress address)throws Exception;
         void mode(IndividualAddress address,boolean on)throws Exception;
@@ -30,7 +33,7 @@ public final class PirCommission {
         System.out.flush();
     }
     static void requireTarget(Line line,IndividualAddress address)throws Exception{
-        check(PROFILE.equals(line.profile(address)),"WRONG_TARGET");
+        check(line.expected().equals(line.profile(address)),"WRONG_TARGET");
     }
     static IndividualAddress unique(Line line)throws Exception{
         var devices=line.keys();
@@ -45,13 +48,19 @@ public final class PirCommission {
     static void select(Line line,boolean partial,Runnable cancel,BooleanSupplier waiting)throws Exception{
         cancel.run();
         String current=line.profile(TARGET);
+        String expected=line.expected();
+        // F023 supports only the already addressed target. Never assign its IA.
+        if(!PROFILE.equals(expected))check(expected.equals(current),"WRONG_TARGET");
         if(partial){
-            check(PROFILE.equals(current),"WRONG_TARGET");
+            check(expected.equals(current),"WRONG_TARGET");
             check(!line.mode(TARGET),"PROGRAM_ALREADY_ON");
             event("MATCH");return;
         }
         var pressed=unique(line);
-        if(PROFILE.equals(current) && pressed==null && !line.mode(TARGET)){
+        if(!PROFILE.equals(expected) && pressed!=null){
+            check(TARGET.equals(pressed) && line.mode(TARGET),"PROGRAM_NOT_CONFIRMED");
+            exitMode(line,TARGET);event("MODE_OFF");
+        }else if(expected.equals(current) && pressed==null && !line.mode(TARGET)){
             // The profile contains an all-FF serial. The caller must confirm a one-device bench.
             requireTarget(line,TARGET);
             cancel.run();
@@ -65,6 +74,7 @@ public final class PirCommission {
                 event("MODE_OFF");
             }
         }else{
+            check(PROFILE.equals(expected),"PROGRAM_NOT_CONFIRMED");
             event(current!=null && !PROFILE.equals(current)?"OCCUPIED_WAIT":"WAIT_KEY");
             if(pressed!=null && !TARGET.equals(pressed)){
                 event("RELEASE_KEY");
@@ -121,9 +131,69 @@ public final class PirCommission {
             }
         }
     }
+    // On GVS the USB send can return before the cEMI confirmation. Keep the
+    // old connection's close and the next T_Connect on opposite sides of it.
+    static final class CloseConfirmation implements tuwien.auto.calimero.link.NetworkLinkListener {
+        private final IndividualAddress address;
+        private final java.util.concurrent.CompletableFuture<Boolean> result=new java.util.concurrent.CompletableFuture<>();
+        CloseConfirmation(IndividualAddress address){this.address=address;}
+        public void confirmation(FrameEvent event){
+            if(event.getFrame() instanceof tuwien.auto.calimero.cemi.CEMILData data)
+                accept(data.getDestination(),data.getPayload(),data.isPositiveConfirmation());
+        }
+        void accept(KNXAddress dst,byte[] tpdu,boolean positive){
+            if(address.equals(dst) && tpdu.length==1 && (tpdu[0]&255)==0x81)result.complete(positive);
+        }
+        void await(long timeoutMs){
+            try{
+                check(result.get(timeoutMs,java.util.concurrent.TimeUnit.MILLISECONDS),"DISCONNECT_NEGATIVE");
+            }catch(InterruptedException interrupted){
+                Thread.currentThread().interrupt();
+                throw new CancellationException("interrupted waiting for disconnect");
+            }catch(java.util.concurrent.TimeoutException timeout){
+                throw new IllegalStateException("DISCONNECT_UNCONFIRMED "+address,timeout);
+            }catch(java.util.concurrent.ExecutionException error){
+                throw new IllegalStateException("DISCONNECT_ERROR",error);
+            }
+        }
+    }
+
+    static final class Session extends PirApplicationLoad.LinkBus {
+        final KNXNetworkLinkUsb gvs;
+        final IndividualAddress target;
+        Session(ManagementClientImpl mc,PirApplicationLoad.Layout layout,KNXNetworkLinkUsb gvs,IndividualAddress address){
+            super(mc,layout);this.gvs=gvs;target=address;
+        }
+        @Override Destination current(){
+            if(d==null)d=mc.createDestination(target,true);
+            return d;
+        }
+        @Override public void close(){
+            if(d==null)return;
+            if(gvs==null || d.getState()==Destination.State.Disconnected || d.getState()==Destination.State.Destroyed){
+                super.close();return;
+            }
+            var confirm=new CloseConfirmation(target);
+            gvs.addLinkListener(confirm);
+            long start=System.nanoTime();
+            try{
+                super.close();
+                confirm.await(1200);
+                PirApplicationLoad.log("DISCONNECT_CONFIRMED "+target+" ms="+Duration.ofNanos(System.nanoTime()-start).toMillis());
+            }finally{gvs.removeLinkListener(confirm);}
+        }
+    }
     static final class Live implements Line {
         final ManagementClientImpl mc;
-        Live(ManagementClientImpl mc){this.mc=mc;}
+        final PirApplicationLoad.Layout layout;
+        Live(ManagementClientImpl mc){this(mc,PirApplicationLoad.Layout.PIR);}
+        final KNXNetworkLinkUsb gvs;
+        Live(ManagementClientImpl mc,PirApplicationLoad.Layout layout){this(mc,layout,null);}
+        Live(ManagementClientImpl mc,PirApplicationLoad.Layout layout,KNXNetworkLinkUsb gvs){
+            this.mc=mc;this.layout=layout;this.gvs=gvs;
+        }
+        Session session(IndividualAddress address){return new Session(mc,layout,gvs,address);}
+        public String expected(){return switch(layout){case PIR->PROFILE; case F023->DIMMER_PROFILE; case F023_V2->DIMMER_V2_PROFILE;};}
         String hex(byte[] b){return HexFormat.of().withUpperCase().formatHex(b);}
         public String profile(IndividualAddress address)throws Exception{
             return retryRead("PROFILE",()->readProfile(address));
@@ -138,13 +208,14 @@ public final class PirCommission {
                 }
             }
             if(!hex(dd).equals("07B0"))return "OTHER";
-            try(var d=mc.createDestination(address,true)){
+            try(var connection=session(address)){
+                var d=connection.current();
                 String id=String.join("/",hex(dd),hex(mc.readProperty(d,0,12,1,1)),hex(mc.readProperty(d,0,15,1,1)),
                     hex(mc.readProperty(d,0,78,1,1)),hex(mc.readProperty(d,4,13,1,1)),hex(mc.readProperty(d,0,11,1,1)));
-                if(!id.equals(PROFILE))return "OTHER";
+                if(!id.equals(expected()))return "OTHER";
                 for(int i=1;i<=4;i++){
                     check(PirApplicationLoad.number(mc.readProperty(d,i,1,1,1))==PirApplicationLoad.TYPE[i] &&
-                        PirApplicationLoad.number(mc.readProperty(d,i,7,1,1))==PirApplicationLoad.BASE[i],"LAYOUT");
+                        PirApplicationLoad.number(mc.readProperty(d,i,7,1,1))==layout.base[i],"LAYOUT");
                 }
                 return id;
             }
@@ -153,14 +224,16 @@ public final class PirCommission {
             return retryRead("MODE",()->readMode(address));
         }
         private boolean readMode(IndividualAddress address)throws Exception{
-            try(var d=mc.createDestination(address,true)){
+            try(var connection=session(address)){
+                var d=connection.current();
                 byte[] data=mc.readProperty(d,0,PropertyAccess.PID.PROGMODE,1,1);
                 check(data.length==1 && (data[0]==0||data[0]==1),"BAD_PROGRAM_STATE");
                 return data[0]==1;
             }
         }
         public void mode(IndividualAddress address,boolean value)throws Exception{
-            try(var d=mc.createDestination(address,true)){
+            try(var connection=session(address)){
+                var d=connection.current();
                 mc.writeProperty(d,0,PropertyAccess.PID.PROGMODE,1,1,new byte[]{(byte)(value?1:0)});
                 Thread.sleep(250);
             }
@@ -193,7 +266,8 @@ public final class PirCommission {
             PirApplicationLoad.program(bus,target,()->{},false);
             return true;
         }
-        PirApplicationLoad.checkOptionalPei(bus);
+        if(bus.layout()==PirApplicationLoad.Layout.PIR)PirApplicationLoad.checkOptionalPei(bus);
+        else PirApplicationLoad.identity(bus);
         event("COMPARE");
         var ids=new LinkedHashSet<Integer>();
         var spans=new byte[5][];
@@ -234,34 +308,120 @@ public final class PirCommission {
         long left=6000-Duration.ofNanos(System.nanoTime()-start).toMillis();
         if(left>0)pause.sleep(left);
     }
-    static void restartPartial(ManagementClientImpl mc)throws Exception{
+    static void restartPartial(Live line)throws Exception{
+        var mc=line.mc;
         event("PARTIAL_RESTART");
         PirApplicationLoad.requestRestart(mc);
         mc.responseTimeout(Duration.ofSeconds(1));
         try{
             awaitPartialRestart(()->{
-                try(var bus=new PirApplicationLoad.LinkBus(mc)){
+                try(var bus=line.session(TARGET)){
                     return PirApplicationLoad.number(bus.prop(4,6))==1;
                 }
             },Thread::sleep);
         }finally{mc.responseTimeout(Duration.ofSeconds(5));}
     }
+    // Validate the exact active F023 layout before obtaining a USB handle.
+    record Plan(byte[][] segments,String hashes){
+        static int word(byte[] b,int start){return (b[start]&255)*256+(b[start+1]&255);}
+        static boolean enabled(byte[] par,int co){
+            if(co==1)return (par[0]&0xc0)!=0;
+            if(co>45 && (par[0]&3)!=3)return false;
+            int offset=68*((co-2)/11);
+            int flags=par[offset+3]&255;
+            if((flags&16)==0)return false;
+            boolean normal=(flags&32)==0;
+            return switch((co-2)%11){
+                case 0->true;
+                case 1->(flags&128)!=0;
+                case 2,3->normal;
+                case 4->(flags&64)!=0;
+                case 5->!normal;
+                case 6->normal && (par[offset+13]&8)!=0;
+                case 7->normal && (par[offset+59]&32)!=0;
+                case 8->normal && (par[offset+59]&160)==160;
+                case 9->normal && (par[offset+62]&64)!=0;
+                case 10->normal && (par[offset+62]&64)!=0 && (par[offset+61]&1)!=0;
+                default->false;
+            };
+        }
+        static byte[][] dimmer(byte[] par,byte[] data){
+            boolean combined=par.length==547;
+            int slots=combined?89:45;
+            check((combined || par.length==275) && ((par[0]&63)==0x22 || combined && (par[0]&63)==0x23) &&
+                (par[0]&192)!=192 &&
+                word(par,1)>0 && data.length>=6+2*slots && data.length<=6+8*slots,"F023_LAYOUT");
+            byte[][] s={null,null,null,null,par};
+            int pos=0;
+            for(int i=1;i<=3;i++){
+                check(pos+2<=data.length,"F023_HEADER");
+                int count=word(data,pos), end=pos+2+count*(i==2?4:2);
+                check(count<=slots && end<=data.length && (i!=3 || count==slots),"F023_LENGTH");
+                s[i]=Arrays.copyOfRange(data,pos,end);pos=end;
+            }
+            check(pos==data.length,"F023_TRAILING");
+            int prior=0;
+            for(int k=2;k<s[1].length;k+=2){
+                int ga=word(s[1],k);check(ga>prior,"F023_GA");prior=ga;
+            }
+            var links=new HashSet<Integer>();
+            var groups=new HashMap<Integer,Integer>();
+            boolean[] bound=new boolean[slots+1];
+            int[] dpts={1001,1001,3007,5001,5001,1001,18001,1022,1022,1022,1022};
+            for(int k=2;k<s[2].length;k+=4){
+                int ga=word(s[2],k),co=word(s[2],k+2);
+                check(ga>=1 && ga<=word(s[1],0) && co>=1 && co<=slots && enabled(par,co)
+                    && links.add(ga*65536+co),"F023_BINDING");
+                int dpt=co==1?1001:dpts[(co-2)%11];
+                check(groups.getOrDefault(ga,dpt)==dpt,"F023_DPT");
+                groups.put(ga,dpt);bound[co]=true;
+            }
+            check(groups.size()==word(s[1],0),"F023_UNUSED_GA");
+            for(int co=1;co<=slots;co++){
+                int kind=co==1?-1:(co-2)%11;
+                int flags=kind==-1 || kind==1 || kind==4 ? 79:23;
+                int size=kind==2?3:kind==3 || kind==4 || kind==6?7:0;
+                int expected=enabled(par,co)?((bound[co]?flags:flags&~4)<<8)|size:0;
+                check(word(s[3],co*2)==expected,"F023_COT "+co);
+            }
+            return s;
+        }
+        static Plan load(Path path,boolean dim)throws Exception{
+            if(!dim){
+                var config=PirProjectLoad.Config.load(path);
+                PirProjectLoad.validatePair(config,config);
+                return new Plan(config.segments(),config.hashes());
+            }
+            Path p=path.resolve("parameters.bin"),t=path.resolve("bindings.bin");
+            check((Files.size(p)==275 || Files.size(p)==547) && Files.size(t)<=718,"F023_LENGTH");
+            var par=Files.readAllBytes(p);var tables=Files.readAllBytes(t);
+            String hashes=PirApplicationLoad.hash(par)+" "+PirApplicationLoad.hash(tables);
+            check(hashes.equals(Files.readString(path.resolve("digest.txt")).trim()),"DAMAGED_INPUT");
+            return new Plan(dimmer(par,tables),hashes);
+        }
+    }
     public static void main(String[] args)throws Exception{
         boolean verify=args.length==4 && args[3].equals("--verify");
-        check((args.length==3 || verify) && Set.of("full","partial").contains(args[0]) && args[1].equals("1.1.1"),"INVALID_TARGET");
+        check((args.length==3 || verify) && Set.of("full","partial","f023-full","f023-partial").contains(args[0]) && args[1].equals("1.1.1"),"INVALID_TARGET");
         var dir=Path.of(args[2]);
         var cancelFile=Path.of(dir+".cancel");
         Runnable cancel=()->{if(Files.exists(cancelFile))throw new CancellationException("cancel requested");};
-        boolean partial=args[0].equals("partial");
+        boolean partial=args[0].endsWith("partial");
+        boolean dim=args[0].startsWith("f023-");
+
         Path plan=Path.of(dir+".plan");
-        var target=PirProjectLoad.Config.load(plan.resolve("target"));
-        var previous=partial?PirProjectLoad.Config.load(plan.resolve("expected")):null;
-        PirProjectLoad.validatePair(partial?previous:target,target);
+        var target=Plan.load(plan.resolve("target"),dim);
+        var previous=partial?Plan.load(plan.resolve("expected"),dim):null;
+        var layout=!dim?PirApplicationLoad.Layout.PIR:target.segments()[4].length==547?
+            PirApplicationLoad.Layout.F023_V2:PirApplicationLoad.Layout.F023;
+        if(partial && dim)check(previous.segments()[4].length==target.segments()[4].length,"F023_LAYOUT");
         Files.createDirectory(dir);
-        try(var link=KitUsb.open(PirCycleTrial.TOOL);
+        String selector=KitUsb.configured();
+        var usb=KitUsb.discover(selector);
+        try(var link=KitUsb.open(usb,PirCycleTrial.TOOL,selector);
             var mc=new ManagementClientImpl(link)){
             mc.responseTimeout(Duration.ofSeconds(5));
-            var line=new Live(mc);
+            var line=new Live(mc,layout,KitUsb.GVS.equals(KitUsb.id(usb))?link:null);
             // Commissioning owns the only USB link. Forward its real frames to the workspace.
             var listener=GroupOnce.monitor(new PrintWriter(System.out,true,StandardCharsets.UTF_8),true);
             link.addLinkListener(listener);
@@ -273,7 +433,7 @@ public final class PirCommission {
             boolean[] committed={false};
             Runnable checkpoint=()->{if(!committed[0])cancel.run();};
             boolean changed;
-            try(var bus=new PirApplicationLoad.LinkBus(mc)){
+            try(var bus=line.session(TARGET)){
                 changed=transfer(bus,partial?previous.segments():null,target.segments(),checkpoint,()->{
                     event("COMMIT");
                     long waiting=System.nanoTime();
@@ -286,7 +446,7 @@ public final class PirCommission {
                 });
             }
             if(changed){
-                if(partial)restartPartial(mc);
+                if(partial)restartPartial(line);
                 else{
                     event("RESTART");
                     PirApplicationLoad.restart(mc);
@@ -296,7 +456,7 @@ public final class PirCommission {
             // A no-op already matched every control record on the open link.
             if(changed || verify){
                 event("FINAL");
-                try(var bus=new PirApplicationLoad.LinkBus(mc)){
+                try(var bus=line.session(TARGET)){
                     PirApplicationLoad.identity(bus);
                     try{checkRecords(bus,target.segments());}
                     catch(IllegalStateException mismatch){throw new IllegalStateException("FINAL_MISMATCH",mismatch);}
@@ -307,9 +467,16 @@ public final class PirCommission {
                 }
             }
             if(verify){
-                String id=PirParameters.identify(mc);
-                check(id.startsWith(PirCycleTrial.BASE.split("[|]ga=")[0]),"IDENTITY_CHANGED");
-                Files.writeString(dir.resolve("verified.identity"),PirParameters.identity(id),StandardOpenOption.CREATE_NEW);
+                String id;
+                if(dim){
+                    requireTarget(line,TARGET);
+                    id="1.1.1|07B0|0337|0|"+line.expected();
+                }else{
+                    String detail=PirParameters.identify(mc);
+                    check(detail.startsWith(PirCycleTrial.BASE.split("[|]ga=")[0]),"IDENTITY_CHANGED");
+                    id=PirParameters.identity(detail);
+                }
+                Files.writeString(dir.resolve("verified.identity"),id,StandardOpenOption.CREATE_NEW);
             }
             Files.writeString(dir.resolve("finished"),(changed?(verify?"VERIFIED ":"COMMITTED "):"NO_CHANGE ")+target.hashes(),StandardOpenOption.CREATE_NEW);
             PirApplicationLoad.log(!changed?"NO_CHANGES_VERIFIED":partial?"PARTIAL_DOWNLOAD_PASS":"FULL_RELOAD_PASS");

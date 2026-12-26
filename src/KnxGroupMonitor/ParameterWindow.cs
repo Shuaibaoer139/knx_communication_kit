@@ -19,6 +19,7 @@ namespace KnxGroupMonitor
         private readonly DataGridView grid = new DataGridView();
         private readonly string java, cp, address, configuredTool, configuredUsb;
         private readonly bool interfaceOk;
+        private bool loadingInstance;
         private string lastLog;
         private byte[] sample;
         private bool busy;
@@ -104,7 +105,6 @@ namespace KnxGroupMonitor
                     }
                 } catch(Exception ex) {status.Text="工程核对失败    "+ex.Message;}
             };
-            bool loadingInstance=false;
             instance.SelectedIndexChanged+=delegate {
                 if(loadingInstance || Model==null) return;
                 if(Model.Draft.Count>0 || Model.StagedLinks!=null)
@@ -202,7 +202,8 @@ namespace KnxGroupMonitor
             };
             apps.SelectedIndexChanged += delegate {
                 loadingInstance=true;
-                instance.Items.Clear(); instance.Items.Add("产品默认配置");
+                mergedAddress=null;
+                instance.Items.Clear(); instance.Items.Add(Model!=null && Model.IsRegisteredMerged?"产品默认配置 · 目标 "+address:"产品默认配置");
                 if(Model!=null) foreach(var item in Model.Devices) instance.Items.Add(item);
                 instance.SelectedIndex=Model==null || Model.Project==null ? 0 : Model.Devices.IndexOf(Model.Project)+1;
                 loadingInstance=false;
@@ -269,22 +270,18 @@ namespace KnxGroupMonitor
         private void LoadProduct(string path)
         {
             if (busy) return;
-            try {
-                var demo=DemoProduct.MatchProject(path);
-                if (demo!=null) {
-                    using(var view=new DemoWindow(java,cp,address,configuredTool,configuredUsb,demo))
-                        view.ShowDialog(this);
-                    ReadOnOpen=false; StoreOnOpen=null;
-                    return;
-                }
-            } catch(Exception ex){status.Text="工程核对失败："+ex.Message;return;}
             apps.Items.Clear();
             ResetSample();
             RebuildTree(true);
             source.Text = Path.GetFileName(path);
             SetBusy(true,"正在读取应用和参数定义…");
             var worker = new BackgroundWorker();
-            worker.DoWork += delegate(object s, DoWorkEventArgs e) { e.Result = PackageSummary.Read(path); };
+            worker.DoWork += delegate(object s, DoWorkEventArgs e) {
+                var file=PackageSummary.Read(path);
+                var demo=DemoProduct.MatchProject(path);
+                if(demo!=null)foreach(var app in file.Applications)if(app.Id==demo.AppId)app.Demo=demo;
+                e.Result=file;
+            };
             worker.RunWorkerCompleted += delegate(object s, RunWorkerCompletedEventArgs e) {
                 worker.Dispose();
                 if (IsDisposed) return;
@@ -312,6 +309,10 @@ namespace KnxGroupMonitor
                 else if (apps.SelectedIndex < 0) status.Text = "工程含多个应用，请从上方列表中选择。";
                 else {
                     FocusCycle();
+                    if(Model.IsDimmer && Model.Objects.Count==0)
+                        status.Text="请在「通用」选择通道并启用输出。「地址 XML」可生成、导出全部 "+Model.MaxObject+" 个对象的地址。";
+                    else if(App.Demo!=null)
+                        status.Text="已识别 "+App.Demo.Label+"。下载使用已验证方案，不会把当前参数草稿写入设备。";
                     if(PresetOnOpen>0){
                         int number=PresetOnOpen;
                         BeginInvoke(new Action(delegate{
@@ -422,7 +423,8 @@ namespace KnxGroupMonitor
                 String.Format("{0} 秒  →  {1} 秒     ·     1 个字节\r\n0x2299       0x{0:X2}  →  0x{1:X2}",Period,Goal);
             if(sample!=null && Period!=15 && Period!=30) diff.Text="当前值不适用快速验证，请使用差异下载。";
             if (!busy) status.Text=App==null?"打开产品或工程开始配置。":HasSession?"通信接口已打开。":
-                Full?"已读取设备配置。":!eligible?"离线配置    ·    此应用未开放在线下载。":"本地工程    ·    参数和绑定更改保存在草稿中。";
+                Full?"已读取设备配置。":ProjectDownload && (Model.IsDimmer || Model.MergedLayout(App))?
+                (Model.Downloaded==null?"本地配置    ·    首次请使用全部下载，成功后可部分下载。":"本窗口已有下载记录，可使用部分下载。"):!eligible?"离线配置    ·    此应用未开放在线下载。":"本地工程    ·    参数和绑定更改保存在草稿中。";
         }
 
         private void Execute(int target)

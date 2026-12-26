@@ -47,9 +47,22 @@ namespace KnxGroupMonitor
     internal sealed class LoadStep
     {
         internal string Kind,Merge,Applies,Details;
+        readonly Dictionary<string,string> attributes=new Dictionary<string,string>();
+        internal string Index { get { return Field("LsmIdx")??Field("ObjIdx")??""; } }
+        internal string Fill { get {return Field("Fill")??"";} }
+        internal string Field(string key){string value;return attributes.TryGetValue(key,out value)?value:null;}
+        internal bool Is(string kind,params string[] values){
+            if(Kind!="LdCtrl"+kind || attributes.Count*2!=values.Length)return false;
+            for(int i=0;i<values.Length;i+=2)if(Field(values[i])!=values[i+1])return false;
+            return true;
+        }
         internal LoadStep(XmlReader x)
         {
             Kind=x.LocalName;
+            if(x.MoveToFirstAttribute()){
+                do{if(x.Prefix!="xmlns" && x.Name!="xmlns")attributes[x.Name]=x.Value;}while(x.MoveToNextAttribute());
+                x.MoveToElement();
+            }
             Merge=x.GetAttribute("MergeId")??"";
             Applies=x.GetAttribute("AppliesTo")??"";
             List<string> a=new List<string>();
@@ -61,7 +74,7 @@ namespace KnxGroupMonitor
             Details=String.Join("  ",a);
         }
     }
-    internal sealed class LoadRecipe
+    internal sealed partial class LoadRecipe
     {
         private readonly Dictionary<string,List<LoadStep>> parts=new Dictionary<string,List<LoadStep>>();
         private readonly Dictionary<string,List<LoadStep>> system=new Dictionary<string,List<LoadStep>>();

@@ -65,7 +65,7 @@ final class PirPartial {
             bus.write(idx,start,values);
             if(verify)PirApplicationLoad.check(Arrays.equals(bus.read(idx,start,end-start),values),"PARTIAL_WRITE_VERIFY");
             PirApplicationLoad.log("PARTIAL_WRITE "+idx+" offset="+start+" bytes="+values.length+
-                " address="+String.format(Locale.ROOT,"0x%04X",PirApplicationLoad.BASE[idx]+start)+
+                " address="+String.format(Locale.ROOT,"0x%04X",bus.layout().base[idx]+start)+
                 " before="+PirApplicationLoad.HEX.formatHex(before,start,end)+" after="+PirApplicationLoad.HEX.formatHex(values));
             count+=values.length;
             System.out.println("COMMISSION|BLOCK|WRITE|"+idx+"|"+count);
@@ -113,7 +113,7 @@ final class PirPartial {
             cancel.run();
             PirApplicationLoad.send(bus,i,1,0,2,true,checkedBlocks);
             PirApplicationLoad.send(bus,i,3,target[i].length,2,false,checkedBlocks);
-            PirApplicationLoad.check(PirApplicationLoad.number(bus.prop(i,7))==PirApplicationLoad.BASE[i],"POINTER_CHANGED "+i);
+            PirApplicationLoad.check(PirApplicationLoad.number(bus.prop(i,7))==bus.layout().base[i],"POINTER_CHANGED "+i);
         }
         int count=0;
         for(int i:new int[]{4,3,2,1}){

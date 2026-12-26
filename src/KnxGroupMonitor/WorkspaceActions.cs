@@ -73,7 +73,7 @@ namespace KnxGroupMonitor
             using(var dlg=new SaveFileDialog{Filter="KNX 本地工程|*.knxwork",DefaultExt="knxwork",FileName=App.Id+".knxwork"}){
                 if(dlg.ShowDialog(this)!=DialogResult.OK)return;
                 try {
-                    PackageSummary.SaveWorkspace(dlg.FileName,App,address,Full?tables:null);
+                    PackageSummary.SaveWorkspace(dlg.FileName,App,Model.MergedLayout(App)?CurrentMergedAddress:address,Full?tables:null);
                     lastFile=dlg.FileName;UpdateSummary();status.Text="本地工程已保存    "+dlg.FileName;
                 } catch(Exception e){status.Text="保存失败    "+e.Message;}
             }

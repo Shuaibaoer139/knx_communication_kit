@@ -23,7 +23,7 @@ if (-not (Test-Path -LiteralPath $csc)) {
 }
 
 $build = Join-Path $root "build"
-if ($Preview) { $build = Join-Path $build "preview\partial-batch" }
+if ($Preview) { $build = Join-Path $build "preview\project-profiles" }
 $patchClasses = Join-Path $build "calimero-patch"
 $monitorClasses = Join-Path $build "calimero-monitor"
 New-Item -ItemType Directory -Force -Path $patchClasses,$monitorClasses | Out-Null
@@ -43,7 +43,7 @@ if ($LASTEXITCODE -ne 0) {
     (Join-Path $root "src\CalimeroGroupMonitor\DemoDatabaseLoad.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\PirCycleTrial.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\PirProjectLoad.java") `
-    (Join-Path $root "src\CalimeroGroupMonitor\PirCommission.java") `
+    (Join-Path $root "src\CalimeroGroupMonitor\PirCommission.java") (Join-Path $root "src\CalimeroGroupMonitor\MergedCommission.java") (Join-Path $root "src\CalimeroGroupMonitor\SystemBLayout.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\PirPartial.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\PirApplicationLoad.java") `
     (Join-Path $root "src\CalimeroGroupMonitor\PirTableUpdate.java") `
@@ -71,7 +71,7 @@ $references = @(
     (Join-Path $root "src\KnxGroupMonitor\Preflight.cs") `
     (Join-Path $root "src\KnxGroupMonitor\ParameterEditor.cs") `
     (Join-Path $root "src\KnxGroupMonitor\DynamicModel.cs") `
-    (Join-Path $root "src\KnxGroupMonitor\ParameterCodec.cs") `
+    (Join-Path $root "src\KnxGroupMonitor\ParameterCodec.cs") (Join-Path $root "src\KnxGroupMonitor\MergedProduct.cs") (Join-Path $root "src\KnxGroupMonitor\SystemBDefinition.cs") (Join-Path $root "src\KnxGroupMonitor\SystemBProcedure.cs") (Join-Path $root "src\KnxGroupMonitor\LayoutInspector.cs") `
     (Join-Path $root "src\KnxGroupMonitor\ParameterTransfer.cs") `
     (Join-Path $root "src\KnxGroupMonitor\TransferPanel.cs") `
     (Join-Path $root "src\KnxGroupMonitor\DynamicPanel.cs") `

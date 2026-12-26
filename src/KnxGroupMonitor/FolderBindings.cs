@@ -13,7 +13,9 @@ namespace KnxGroupMonitor
         internal readonly Dictionary<string,int> Addresses=new Dictionary<string,int>();
         private readonly HashSet<string> specific=new HashSet<string>();
         internal static int Bits(GroupObject co){return co.Size<0?0:co.Size<=6?co.Size+1:(co.Size-6)*8;}
-        static string Signature(GroupObject co){return co.Number+"/"+co.Dpt+"/"+Bits(co);}
+        // RAW only reserves a reference-specific address; it does not supply a DPT to the sender.
+        static string PresetDpt(GroupObject co){return String.IsNullOrEmpty(co.Dpt)?"RAW":co.Dpt;}
+        static string Signature(GroupObject co){return co.Number+"/"+PresetDpt(co)+"/"+Bits(co);}
         internal static string Identity(GroupObject co){
             return Signature(co)+"/"+co.RefId;
         }
@@ -25,6 +27,124 @@ namespace KnxGroupMonitor
                 key+="/"+m.Groups[1].Value;
             }
             return Addresses.TryGetValue(key,out address);
+        }
+        private static string RefSuffix(GroupObject co){
+            var match=Regex.Match(co.RefId??"",@"_R-(\d+)$");
+            if(!match.Success)throw new InvalidDataException("无法区分 CO "+co.Number+" 的同类型引用。");
+            return match.Groups[1].Value;
+        }
+
+        // A preset is a lookup table, not a request to activate or bind hidden objects.
+        private static DefaultBindings MakeTable(DynamicModel model,List<GroupObject> objects,
+            IDictionary<GroupObject,int> values,string title){
+            var counts=objects.GroupBy(Signature).ToDictionary(g=>g.Key,g=>g.Count());
+            var doc=new XmlDocument{XmlResolver=null};
+            var root=doc.CreateElement("Bindings");
+            root.SetAttribute("app",Family(model.AppId));doc.AppendChild(root);
+            var folders=new Dictionary<string,XmlElement>();
+            foreach(var co in objects){
+                int address;
+                if(!values.TryGetValue(co,out address))continue;
+                string folder=model.IsDimmer?DimmerFolder(co.Number):co.Page==null?"通用":co.Page.Path;
+                XmlElement group;
+                if(!folders.TryGetValue(folder,out group)){
+                    group=doc.CreateElement("Folder");group.SetAttribute("name",folder);
+                    root.AppendChild(group);folders.Add(folder,group);
+                }
+                var row=doc.CreateElement("CO");
+                row.SetAttribute("id",co.Number.ToString());
+                row.SetAttribute("dpt",PresetDpt(co));
+                row.SetAttribute("bits",Bits(co).ToString());
+                if(counts[Signature(co)]>1 || String.IsNullOrEmpty(co.Dpt))row.SetAttribute("ref",RefSuffix(co));
+                row.SetAttribute("address",BindingTables.Ga(address));
+                row.SetAttribute("name",co.Label);
+                group.AppendChild(row);
+            }
+            using(var ms=new MemoryStream()){
+                doc.Save(ms);ms.Position=0;
+                return Read(ms,model.AppId,title);
+            }
+        }
+
+        internal static string DimmerFolder(int number){
+            return number==1?"通用":"输出 "+(char)('A'+(number-2)/11);
+        }
+        internal static DefaultBindings Generate(FolderBindings links,DefaultBindings prior){
+            var model=links.Model;
+            var objects=model.PresetObjects();
+            var assigned=new Dictionary<GroupObject,int>();
+            var reserved=new HashSet<int>(links.Current.Values.SelectMany(v=>v));
+            if(model.Project!=null && model.Project.Part!=null)
+                foreach(var group in model.Project.Part.Groups.Values)reserved.Add(group.Address);
+            foreach(var history in links.History.Values)reserved.UnionWith(history);
+            var used=new HashSet<int>();
+            if(prior!=null && prior.Application==model.AppId){
+                foreach(var co in objects){
+                    int ga;
+                    if(!prior.Find(co,out ga) || used.Contains(ga))continue;
+                    if(reserved.Contains(ga) && !links.Current.Any(p=>p.Key==co.Number && p.Value.Contains(ga)))continue;
+                    used.Add(ga);
+                    assigned.Add(co,ga);
+                }
+                reserved.UnionWith(prior.Addresses.Values);
+            }
+            // The F023 factory CO table uses 2/0/1 then 2/<channel>/<slot>.
+            // Imported or edited addresses and project reservations take precedence.
+            if(model.IsDimmer)foreach(var co in objects){
+                if(assigned.ContainsKey(co))continue;
+                // F023-02 uses the tested 0/0/1, 0/1/* .. 0/7/*, 1/0/* mapping.
+                int ga=(model.CombinedDimmer?0:4096)+(co.Number==1?1:256*(1+(co.Number-2)/11)+1+(co.Number-2)%11);
+                if(reserved.Add(ga))assigned.Add(co,ga);
+            }
+            int cursor=1;
+            foreach(var co in objects){
+                if(assigned.ContainsKey(co))continue;
+                while(cursor<=65535 && reserved.Contains(cursor))cursor++;
+                if(cursor>65535)throw new InvalidDataException("可用组地址不足，未替换预置表。");
+                assigned.Add(co,cursor++);
+            }
+            return MakeTable(model,objects,assigned,"已生成 · "+objects.Select(o=>o.Number).Distinct().Count()+" 个 CO");
+        }
+
+        // The bilingual GA export for F023 names channels rather than giving CO numbers.
+        // Match these explicit product aliases only on that application and verify DPT.
+        private static string DimmerAlias(string name){
+            if(name=="通用_运行指示")return "GL_In_operation";
+            var m=Regex.Match(name,@"^通道([1-8])_(.+)$");
+            if(!m.Success)return name;
+            string[] zh={"开关","开关状态","相对调光","绝对调光","亮度状态","常亮","场景","预设1","设置预设1","预设2","设置预设2"};
+            string[] en={"Switch","Switch_status","Relative_dimming","Absolute_dimming","Brightness_status","Permanent_on","Scene","Preset_1","Set_preset_1","Preset_2","Set_preset_2"};
+            int i=Array.IndexOf(zh,m.Groups[2].Value);
+            return i<0?name:"CH"+m.Groups[1].Value+"_"+en[i];
+        }
+        internal static DefaultBindings Import(string path,DynamicModel model){
+            using(var stream=File.OpenRead(path)){
+                var doc=ReadDocument(stream);
+                var root=doc.DocumentElement;
+                if(root.LocalName=="Bindings")return ParseDocument(doc,model.AppId,Path.GetFileName(path));
+                if(root.LocalName!="GroupAddress-Export" ||
+                   (root.NamespaceURI!="" && root.NamespaceURI!="http://knx.org/xml/ga-export/01"))
+                    throw new InvalidDataException("请选择预置表或 ETS 组地址 XML。");
+                var objects=model.PresetObjects();
+                var named=objects.ToLookup(o=>model.PresetName(o),StringComparer.OrdinalIgnoreCase);
+                var byNumber=objects.ToLookup(o=>o.Number);
+                var values=new Dictionary<GroupObject,int>();
+                foreach(XmlElement item in root.GetElementsByTagName("GroupAddress",root.NamespaceURI)){
+                    var label=item.GetAttribute("Name").Trim();
+                    var dpt=GroupObject.DptName(item.GetAttribute("DPTs").Trim());
+                    if(model.IsDimmer)label=DimmerAlias(label);
+                    var match=Regex.Match(label,@"^CO\s*(\d+)(?:\s|$)",RegexOptions.IgnoreCase);
+                    int n;
+                    IEnumerable<GroupObject> choices=match.Success && Int32.TryParse(match.Groups[1].Value,out n)
+                        ? byNumber[n] : named[label];
+                    var found=choices.Where(o=>label.Length>0 && o.Dpt==dpt).Take(2).ToList();
+                    if(found.Count!=1 || values.ContainsKey(found[0]))
+                        throw new InvalidDataException("无法唯一匹配 "+item.GetAttribute("Address")+" "+label+" ("+dpt+")。请核对 CO、类型和重复项。");
+                    values.Add(found[0],BindingTables.ParseGa(item.GetAttribute("Address")));
+                }
+                if(values.Count==0)throw new InvalidDataException("文件中没有组地址。");
+                return MakeTable(model,objects,values,Path.GetFileName(path)+" · 已匹配 "+values.Count+"/"+objects.Count);
+            }
         }
         internal string Name,Application;
         internal static string Family(string id){return Regex.Replace(id,@"-[A-Fa-f0-9]{4}$","");}
@@ -43,9 +163,15 @@ namespace KnxGroupMonitor
             using(var input=File.OpenRead(path))return Read(input,app,Path.GetFileName(path));
         }
         internal static DefaultBindings Read(Stream input,string app,string name){
+            return ParseDocument(ReadDocument(input),app,name);
+        }
+        static XmlDocument ReadDocument(Stream input){
             var doc=new XmlDocument{XmlResolver=null};
             using(var reader=XmlReader.Create(input,new XmlReaderSettings{XmlResolver=null,MaxCharactersInDocument=4194304,
                 DtdProcessing=DtdProcessing.Prohibit}))doc.Load(reader);
+            return doc;
+        }
+        static DefaultBindings ParseDocument(XmlDocument doc,string app,string name){
             var root=doc.DocumentElement;
             if(root.Name!="Bindings" || (root.GetAttribute("app")!=Family(app) && root.GetAttribute("app")!=app))
                 throw new InvalidDataException("默认地址 XML 与当前应用不匹配。");
@@ -55,9 +181,9 @@ namespace KnxGroupMonitor
                 if(e.Name=="Folder")continue;
                 int n,bits;
                 string dpt=e.GetAttribute("dpt"),reference=e.GetAttribute("ref");
-                if(e.Name!="CO" || !Int32.TryParse(e.GetAttribute("id"),out n) || n<1 || n>65535 ||
+                if(e.Name!="CO" || !Int32.TryParse(e.GetAttribute("id"),out n) || n<0 || n>65535 ||
                     !Int32.TryParse(e.GetAttribute("bits"),out bits) || bits<1 || bits>112 ||
-                    !Regex.IsMatch(dpt,@"^(\d+\.\d{3}|DPT-\d+)$") || !Regex.IsMatch(reference,@"^\d*$"))
+                    !(dpt=="RAW" && reference!="" || Regex.IsMatch(dpt,@"^(\d+\.\d{3}|DPT-\d+)$")) || !Regex.IsMatch(reference,@"^\d*$"))
                     throw new InvalidDataException("请核对默认地址 XML 的 CO 编号、DPT、位数和引用。");
                 int ga=BindingTables.ParseGa(e.GetAttribute("address"));
                 int count=1,step=0,stride=0;

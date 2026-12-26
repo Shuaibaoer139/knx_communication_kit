@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace KnxGroupMonitor
@@ -91,23 +92,87 @@ namespace KnxGroupMonitor
         internal bool VerifiedSource { get { return SourceHash=="c915ddb6597831e089d390a57c345c763c36f4b7de3199269939546c8e758679" ||
             SourceHash=="0ce40d2fc2eb4d3dc142ba8d2f42e1869b013bb574d4d91e89c559c32ce484de"; } }
 
+        internal bool CombinedDimmer {
+            get {return AppId=="M-0337_A-F023-02-31B3" &&
+                (SourceHash=="adf62184ea76950d633d9692fe8ecda5f3d462c9de66c661f0867af6e5ffacb0" ||
+                 SourceHash=="4f292eb6bd50898b122bf5722d2b7a3bc7a39ee59e40baea5836f7098214da25");}
+        }
+        internal bool IsDimmer {
+            get {return CombinedDimmer || AppId=="M-0337_A-F023-01-EA18" &&
+                SourceHash=="7ee7596ff877eeed8815ef408e3c10e9aa57313b2df41549c0313a2a3042e169";}
+        }
+
+        // F023 has a complete 275- or 547-byte product image, with MSB-first sub-byte fields.
+        // Do not expose PIR's parameter editor, memory map or recovery commands here.
+        internal ApplicationImage DimmerImage(ApplicationSummary app,bool partial){
+            bool dual=CombinedDimmer;
+            int slots=dual?89:45;
+            string digest=dual?"599CDE7E4DEEDC241EEC9A0B4D7F42F026FFB597A28DC908386ECA7321EFB20C":
+                "90AE33AB7A0A05300060E54D95DAFB14975225A62525AE69CA0AD004910FAC80";
+            if(!IsDimmer || app.Model!=this || app.Mask!="MV-07B0" || app.Style!="MergedProcedure" ||
+                AddressLimit!=slots || AssociationLimit!=slots || MaxObject!=slots || productData==null ||
+                productData.Length!=(dual?547:275) || ApplicationImage.Digest(productData)!=digest)
+                throw new InvalidDataException("调光器 F023 的工程版本或参数布局未通过核对。");
+            if(Project!=null && !String.IsNullOrEmpty(Project.Address) && Project.Address!="1.1.1")
+                throw new InvalidDataException("工程设备不是 1.1.1，未开始下载。");
+            if(partial && Downloaded==null)throw new InvalidDataException("请先在本窗口完成一次全部下载。");
+            Recalculate(null);
+            if(Unsupported!=0)throw new InvalidDataException("存在未解析的调光器配置条件。");
+            var values=new Dictionary<string,string>();
+            var pending=new HashSet<string>(Draft.Keys);
+            foreach(var f in Fields){
+                if(!f.Visible)continue;
+                if(pending.Remove(f.Id) && (f.Locked || f.Location==null && f.Type.Kind!="TypeText"))
+                    throw new InvalidDataException(f.Definition.Key+" 当前不能下载。");
+                if(f.Location==null)continue;
+                string previous;
+                if(values.TryGetValue(f.Definition.Id,out previous) && previous!=f.Value)
+                    throw new InvalidDataException(f.Definition.Key+" 有不同的活动值。");
+                values[f.Definition.Id]=f.Value;
+            }
+            if(pending.Count>0)throw new InvalidDataException("请先核对已隐藏的修改："+String.Join("、",pending));
+            var par=(byte[])productData.Clone();
+            var used=new byte[par.Length];
+            int count=0;
+            foreach(var def in definitions.Values){
+                if(def.Segment!=segment)continue;
+                var loc=Resolve(def,"");
+                if(loc==null || loc.Offset+loc.Bytes>par.Length || loc.Decode(productData)!=def.Default)
+                    throw new InvalidDataException(def.Key+" 的地址或出厂编码与签名工程不符。");
+                // Keep inactive fields from the last known image for incremental changes.
+                if(!values.ContainsKey(def.Id) && Downloaded!=null)
+                    values[def.Id]=loc.Decode(Downloaded.Parameters);
+                EncodeProductField(def,"",values,par,used);
+                count++;
+            }
+            if(count!=(dual?805:405) || ((par[0]&63)!=0x22 && !(dual && (par[0]&63)==0x23)))throw new InvalidDataException("调光器参数数量、产品类型或输出制式不符。");
+            var issues=new List<string>();
+            var links=StagedLinks??(Downloaded==null?ProjectBindings(issues):BindingTables.Parse(Downloaded.Tables).Links);
+            if(issues.Count!=0)throw new InvalidDataException(issues[0]);
+            var t=BindingTables.Compile(this,links);
+            if(t.Cot.Length!=2+slots*2)throw new InvalidDataException("通信对象表应为 "+slots+" 个槽位。");
+            return new ApplicationImage{Parameters=par,Tables=t.Adt.Concat(t.Ast).Concat(t.Cot).ToArray(),
+                Original=Downloaded,Source=AppId};
+        }
+
         internal ParameterLocation Resolve(ParameterDefinition p,string scope)
         {
             int start,bit,width;
             ValueTypeInfo t;
             if(String.IsNullOrEmpty(segment) || p.Segment!=segment || !types.TryGetValue(p.Type,out t)
                 || !Int32.TryParse(p.Offset,out start) || !Int32.TryParse(p.Bit,out bit) || start<0 || bit<0) return null;
+            int limit=IsRegisteredMerged && productData!=null?productData.Length:4096;
             bool fp=t.Kind=="TypeFloat" && t.EncodingName=="DPT 9";
             if(fp) width=16;
-            else if(!Int32.TryParse(t.Bits,out width) || (width!=1 && width!=4 && width!=8 && width!=16 && width!=24 && width!=32)) return null;
+            else if(!Int32.TryParse(t.Bits,out width) || (width!=1 && width!=4 && width!=8 && width!=16 && width!=24 && width!=32 && !((IsDimmer || IsRegisteredMerged) && width>=2 && width<=7))) return null;
             if(width>=8 ? bit!=0 : bit>8-width) return null;
             if(p.Base!=null)
             {
                 int off;
-                if(scope.Length==0 || !positions.TryGetValue(scope+p.Base,out off) || off<0 || off>4095 || start>4095-off) return null;
+                if(scope.Length==0 || !positions.TryGetValue(scope+p.Base,out off) || off<0 || off>=limit || start>=limit-off) return null;
                 start+=off;
             }
-            if(start>4096-(width+7)/8) return null;
+            if(start>limit-(width+7)/8) return null;
             return new ParameterLocation{Offset=start,Bit=bit,Width=width,Signed=t.Signed,Float=fp};
         }
 

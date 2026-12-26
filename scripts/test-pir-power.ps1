@@ -6,7 +6,7 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $cfg=Get-Content -LiteralPath "$root\runtime.config.json" -Raw | ConvertFrom-Json
 $dest="$root\build\power-check"
 $run=Join-Path $dest ("pir-"+(Get-Date -Format "yyyyMMdd-HHmmss-fff"))
-$bin="$root\build\preview\partial-batch"
+$bin="$root\build\preview\project-profiles"
 if(!(Test-Path "$bin\calimero-monitor\PirApplicationLoad.class")){ & "$PSScriptRoot\build.ps1" -Preview }
 $cp="$dest;$bin\calimero-monitor;$bin\calimero-patch;$($cfg.calimeroRoot)\*"
 

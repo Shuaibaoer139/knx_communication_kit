@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -108,19 +109,37 @@ namespace KnxGroupMonitor
 
         internal void Parse(XmlReader x, int appDepth)
         {
+            Layout.Observe(x);
             string tag = x.LocalName;
             string id = x.GetAttribute("Id") ?? "";
+            if(tag=="ParameterCalculation" && id.StartsWith("M-0085_A-00B3-10-A999_",StringComparison.Ordinal)){
+                ReadSelector(x,id);return;
+            }
+            if(tag=="ParameterValidation" && id.StartsWith("M-0085_A-00B3-10-A999_",StringComparison.Ordinal)){
+                ReadComparison(x);return;
+            }
             if(tag=="ComObject" || tag=="ComObjectRef" || tag=="AddressTable" || tag=="AssociationTable") ObjectElement(x);
             if(x.Depth<=segmentDepth)segmentDepth=-1;
             if (tag=="RelativeSegment" && x.GetAttribute("LoadStateMachine")=="4" && x.GetAttribute("Offset")=="0"
-                && x.GetAttribute("Size")=="4096"){segment=id;segmentDepth=x.Depth;productData=null;}
+                && (x.GetAttribute("Size")=="4096" || x.GetAttribute("Size")=="6144" ||
+                    (x.GetAttribute("Size")=="547" && id=="M-0337_A-F023-02-31B3_RS-04-00000") ||
+                    (x.GetAttribute("Size")=="275" && id=="M-0337_A-F023-01-EA18_RS-04-00000"))){segment=id;segmentDepth=x.Depth;productData=null;}
             if(tag=="Data" && segmentDepth>=0 && x.Depth==segmentDepth+1){
                 string data=x.ReadString();
-                if(data.Length<=8192)try{productData=Convert.FromBase64String(data);}catch(FormatException){productData=null;}
+                if(data.Length<=12288)try{productData=Convert.FromBase64String(data);}catch(FormatException){productData=null;}
             }
             if (tag=="ParameterRefRef" && x.GetAttribute("AliasName")!=null) computed.Add(x.GetAttribute("RefId"));
             if (tag == "ModuleDef") module = id;
-            if (tag == "Argument") arguments[id] = x.GetAttribute("Name") ?? "";
+            if (tag == "Argument"){
+                arguments[id] = x.GetAttribute("Name") ?? "";
+                int step;if(Int32.TryParse(x.GetAttribute("Allocates"),out step))strides[id]=step;
+            }
+            if (tag == "Allocator"){
+                int start,end;
+                if(Int32.TryParse(x.GetAttribute("Start"),out start) && Int32.TryParse(x.GetAttribute("maxInclusive"),out end)){
+                    starts[id]=start;limits[id]=end;
+                }
+            }
             if (tag == "Dynamic")
             {
                 XmlDocument doc = new XmlDocument { XmlResolver = null };
@@ -180,6 +199,9 @@ namespace KnxGroupMonitor
         private string Value(string rid, string instance)
         {
             string v;
+            if(assigned.TryGetValue(instance+rid,out v))return v;
+            Func<string,string> selector;
+            if(IsRegisteredMerged && selectors.TryGetValue(rid,out selector))return selector(instance);
             return Draft.TryGetValue(instance + rid,out v) ? v : Original(rid,instance);
         }
         internal static bool Test(string raw, string condition)
@@ -219,22 +241,109 @@ namespace KnxGroupMonitor
         }
         private void EvaluatePass(byte[] live)
         {
+            assigned.Clear();
             sample = live;
-            positions.Clear(); liveValues.Clear(); activeObjects.Clear();
+            Layout.ResetSlots();
+            nextBase.Clear();positions.Clear(); liveValues.Clear(); activeObjects.Clear();
             Objects.Clear();
-            Pages.Clear(); Fields.Clear(); shown.Clear(); Unsupported = 0; budget = 100000;
+            Pages.Clear(); Fields.Clear(); shown.Clear(); Unsupported = 0; budget = definitions.Count>30000 ? 400000 : 100000;
             foreach (var t in types.Values) foreach (var o in t.Options) o.Text = Translate(o.Id,o.Text);
             if (root != null) Walk(root,null,"",new Dictionary<string,string>(),true,false,0);
         }
+        // Walk visits every choose branch, even for disabled channels. Collect once,
+        // with the same module offsets and translated arguments used by the live UI.
+        internal readonly Dictionary<string,GroupObject> CatalogObjects=new Dictionary<string,GroupObject>();
+        internal string CatalogError;
+        private void RememberPreset(string rid,string scope,Dictionary<string,string> args,PageItem page){
+            string key=scope+rid;
+            if(CatalogObjects.ContainsKey(key))return;
+            var obj=Describe(rid,scope,args);
+            if(obj==null){CatalogError="无法解析通信对象 "+key;return;}
+            obj.Page=page;
+            CatalogObjects.Add(key,obj);
+        }
+        internal string PresetName(GroupObject co){
+            string id=co.RefId.Substring(co.RefId.LastIndexOf('/')+1);
+            Dictionary<string,string> r,o;
+            if(!objectDefs.TryGetValue(id,out r))return "";
+            if(r.ContainsKey("Name"))return r["Name"];
+            return r.ContainsKey("RefId") && objectDefs.TryGetValue(r["RefId"],out o) &&
+                o.ContainsKey("Name") ? o["Name"] : "";
+        }
+        internal List<GroupObject> PresetObjects(){
+            if(!Available)throw new InvalidDataException("工程缺少动态对象定义。");
+            if(CatalogObjects.Count==0)Recalculate(null);
+            if(CatalogError!=null)throw new InvalidDataException(CatalogError);
+            // Some products also ship static reserve objects outside the dynamic tree.
+            foreach(var pair in objectDefs){
+                string baseId;Dictionary<string,string> definition;
+                if(!pair.Value.TryGetValue("RefId",out baseId) || !objectDefs.TryGetValue(baseId,out definition) ||
+                    definition.ContainsKey("BaseNumber") || pair.Key.Contains("_MD-") || CatalogObjects.ContainsKey(pair.Key))continue;
+                RememberPreset(pair.Key,"",new Dictionary<string,string>(),null);
+            }
+            if(CatalogError!=null)throw new InvalidDataException(CatalogError);
+            var list=CatalogObjects.Values.OrderBy(o=>o.Number).ThenBy(o=>o.Dpt,StringComparer.Ordinal)
+                .ThenBy(o=>o.Size).ThenBy(o=>o.RefId,StringComparer.Ordinal).ToList();
+            if(list.Count==0)throw new InvalidDataException("当前应用没有可解析的通信对象。");
+            foreach(var o in list)
+                if(o.Number<0 || o.Number>65535 || o.Size<0 ||
+                    (!String.IsNullOrEmpty(o.Dpt) && !Regex.IsMatch(o.Dpt, @"^(\d+\.\d{3}|DPT-\d+)$")))
+                    throw new InvalidDataException("CO "+o.Number+" 缺少明确的数据类型或位宽，请核对产品定义。");
+            return list;
+        }
+        private readonly Dictionary<string,int> strides=new Dictionary<string,int>();
+        private readonly Dictionary<string,int> starts=new Dictionary<string,int>();
+        private readonly Dictionary<string,int> limits=new Dictionary<string,int>();
+        private readonly Dictionary<string,int> nextBase=new Dictionary<string,int>();
+        private int RepeatLimit(string rid){
+            Ref r;ParameterDefinition p;ValueTypeInfo t;
+            if(!refs.TryGetValue(rid,out r) || !definitions.TryGetValue(r.DefinitionId,out p) ||
+               !types.TryGetValue(p.Type,out t))return -1;
+            int max;
+            if(Int32.TryParse(t.Max,out max))return max;
+            max=-1;
+            foreach(var o in t.Options){int n;if(!Int32.TryParse(o.Value,out n))return -1;max=Math.Max(max,n);}
+            return max;
+        }
+        private void VisitModule(XmlElement e,PageItem page,bool enabled,bool locked,int depth,int copy){
+            string rid=e.GetAttribute("RefId"),id=e.GetAttribute("Id");
+            XmlElement tree;
+            if(!modules.TryGetValue(rid,out tree) || id.Length==0){
+                CatalogError="模块定义缺失 "+rid;Unsupported++;return;
+            }
+            if(copy>=0)id+="["+copy+"]";
+            var args=new Dictionary<string,string>();
+            foreach(XmlElement arg in e.ChildNodes.OfType<XmlElement>()){
+                string key=arg.GetAttribute("RefId"),value=arg.GetAttribute("Value"),label;
+                if(arg.LocalName=="NumericArg"){
+                    int number,step,end;
+                    string alloc=arg.GetAttribute("AllocatorRefId");
+                    if(alloc!=""){
+                        if(!nextBase.TryGetValue(alloc,out number) && !starts.TryGetValue(alloc,out number)
+                           || !strides.TryGetValue(key,out step) || step<=0 || !limits.TryGetValue(alloc,out end)
+                           || number<0 || (long)number+step-1>end){
+                            CatalogError="模块编号超出分配范围 "+id;Unsupported++;return;
+                        }
+                        nextBase[alloc]=checked(number+step);
+                        value=number.ToString(CultureInfo.InvariantCulture);
+                    }else if(!Int32.TryParse(value,out number)){Unsupported++;continue;}
+                    positions[id+"/"+key]=number;
+                    Layout.Allocate(key,number,LayoutModuleSelected(e));
+                }
+                if(arguments.TryGetValue(key,out label))args[label]=Translate(arg.GetAttribute("Id"),value);
+            }
+            Walk(tree,page,id+"/",args,enabled,locked,depth+1);
+        }
+
         private void Walk(XmlElement parent, PageItem page,string scope,Dictionary<string,string> args,
             bool visible,bool locked,int depth)
         {
-            if (depth > 64) { Unsupported++; return; }
+            if (depth > 64) { CatalogError="模块嵌套超过限制。";Unsupported++; return; }
             foreach (XmlNode node in parent.ChildNodes)
             {
                 var e = node as XmlElement;
                 if (e == null) continue;
-                if (--budget < 0) { Unsupported++; return; }
+                if (--budget < 0) { CatalogError="工程展开超过限制。";Unsupported++; return; }
                 string id=e.GetAttribute("Id"), rid=e.GetAttribute("RefId");
                 bool enabled = visible && e.GetAttribute("Access") != "None";
                 bool readOnly = locked || e.GetAttribute("Access") == "Read";
@@ -243,6 +352,14 @@ namespace KnxGroupMonitor
                     case "Channel":
                     case "ChannelIndependentBlock":
                     case "ParameterBlock":
+                        // F023 groups its channel objects in hidden, object-only containers.
+                        // Hide that page, but keep the parent selectors and the channel's own conditions.
+                        if(IsDimmer && e.LocalName=="ParameterBlock" && e.GetAttribute("Access")=="None" &&
+                           e.GetElementsByTagName("ComObjectRefRef",e.NamespaceURI).Count>0 &&
+                           e.GetElementsByTagName("ParameterRefRef",e.NamespaceURI).Count==0){
+                            Walk(e,page,scope,args,visible,readOnly,depth+1);
+                            break;
+                        }
                         string title=Translate(id,e.HasAttribute("Text") ? e.GetAttribute("Text") : e.GetAttribute("Name"));
                         title=Substitute(title,args);
                         string textRef=e.GetAttribute("TextParameterRefId");
@@ -269,19 +386,20 @@ namespace KnxGroupMonitor
                         }
                         break;
                     case "Module":
-                        XmlElement moduleTree;
-                        if (!modules.TryGetValue(rid,out moduleTree) || scope.Length>0) { Unsupported++; break; }
-                        var moduleArgs=new Dictionary<string,string>();
-                        foreach (XmlNode child in e.ChildNodes)
-                        {
-                            var arg=child as XmlElement; string key;
-                            int number;
-                            if(arg!=null && arg.LocalName=="NumericArg" && Int32.TryParse(arg.GetAttribute("Value"),out number))
-                                positions[id+"/"+arg.GetAttribute("RefId")]=number;
-                            if (arg!=null && arguments.TryGetValue(arg.GetAttribute("RefId"),out key))
-                                moduleArgs[key]=Translate(arg.GetAttribute("Id"),arg.GetAttribute("Value"));
+                        if(scope!=""){CatalogError="不支持嵌套模块 "+id;Unsupported++;break;}
+                        VisitModule(e,page,enabled,readOnly,depth,-1);
+                        break;
+                    case "Repeat":
+                        string countRef=e.GetAttribute("ParameterRefId");
+                        int count,maximum=RepeatLimit(countRef);
+                        var children=e.ChildNodes.OfType<XmlElement>().ToList();
+                        if(scope!="" || children.Count!=1 || children[0].LocalName!="Module" ||
+                           maximum<1 || maximum>256 || !Int32.TryParse(Value(countRef,scope),out count) ||
+                           count<0 || count>maximum){
+                            CatalogError="重复模块数量无法确定 "+id;Unsupported++;break;
                         }
-                        Walk(moduleTree,page,id+"/",moduleArgs,enabled,readOnly,depth+1);
+                        for(int copy=0;copy<maximum && budget>0;copy++)
+                            VisitModule(children[0],page,enabled && copy<count,readOnly,depth,copy);
                         break;
                     case "ParameterRefRef":
                         if(enabled) presented.Add(scope+rid);
@@ -302,7 +420,18 @@ namespace KnxGroupMonitor
                         if(enabled && page!=null)page.Content.Add(Fields[Fields.Count-1]);
                         break;
                     case "ComObjectRefRef":
+                        if(permitted==null)RememberPreset(rid,scope,args,page);
                         if(enabled && activeObjects.Add(scope+rid)) AddObject(rid,scope,args,page);
+                        break;
+                    case "Assign":
+                        // Resolve source references in the enclosing application. No vendor script is executed.
+                        if(!IsRegisteredMerged){Unsupported++;break;}
+                        if(enabled){
+                            string dst=e.GetAttribute("TargetParamRefRef"),src=e.GetAttribute("SourceParamRefRef");
+                            string valFrom=Value(src,src.Contains("_MD-")?scope:"");
+                            if(!refs.ContainsKey(dst) || valFrom==null)Unsupported++;
+                            else assigned[scope+dst]=valFrom;
+                        }
                         break;
                     case "ParameterSeparator":
                         if(enabled && page!=null)page.Content.Add(new SectionItem{

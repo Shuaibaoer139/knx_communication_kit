@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $cfg = Get-Content -LiteralPath "$root\runtime.config.json" -Encoding UTF8 -Raw | ConvertFrom-Json
 $dest = (New-Item -ItemType Directory -Force -Path "$root\build\demo-gui-tests").FullName
-$bin = "$root\build\preview\partial-batch"
+$bin = "$root\build\preview\project-profiles"
 if (!(Test-Path -LiteralPath "$bin\calimero-monitor\DemoDatabaseLoad.class")) {
     & "$root\scripts\build.ps1" -Preview
 }

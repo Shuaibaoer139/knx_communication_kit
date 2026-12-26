@@ -48,11 +48,11 @@ namespace KnxGroupMonitor
             instance.Format+=delegate(object sender,ListControlConvertEventArgs e){
                 var device=e.ListItem as ProjectDevice;
                 if(device!=null)e.Value=(String.IsNullOrEmpty(device.Store)?"":device.Store+"   ·   ")+
-                    (String.IsNullOrEmpty(device.Address)?"地址未分配":device.Address)+(device.Id=="local"?"   ·   本地工程":"");
+                    (String.IsNullOrEmpty(device.Address)?(Model!=null && Model.IsDimmer?"未分配 · 目标 "+address:"地址未分配"):device.Address)+(device.Id=="local"?"   ·   本地工程":"");
             };
             hints.SetToolTip(apps,"当前产品及应用版本");hints.SetToolTip(instance,"工程设备实例");
-            Style(xmlButton,"预置 XML",false);xmlButton.Click+=delegate{ChooseDefaults();};
-            hints.SetToolTip(xmlButton,"按 CO 和 DPT 核对、导入或导出预置组地址");
+            Style(xmlButton,"地址 XML",false);xmlButton.Click+=delegate{ChooseDefaults();};
+            hints.SetToolTip(xmlButton,"一键生成、导入或导出预置组地址");
             Style(downloadMenu,"下载   ▾",true);downloadMenu.Click+=delegate{if(Commissioning)CancelCommission();else ShowPrimaryDownloads();};
             Style(more,"···",false);more.Font=new Font("Segoe UI",14,FontStyle.Bold);
             hints.SetToolTip(more,"更多工程工具");
@@ -71,6 +71,7 @@ namespace KnxGroupMonitor
             toolsMenu.Items.Add("多产品下载…",null,delegate{
                 if(!busy && !HasSession)using(var d=new DemoWindow(java,cp,address,configuredTool,configuredUsb))d.ShowDialog(this);
             });
+            toolsMenu.Items.Add("识别存储布局…",null,delegate{InspectLayout();});
             Disposed+=delegate{toolsMenu.Dispose();toggleView.Dispose();source.Dispose();read.Dispose();readFull.Dispose();sendingLabel.Dispose();};
             source.TextChanged+=delegate{projectFile.Text=source.Text;hints.SetToolTip(projectFile,source.Text);};
             source.Text="";PaintTabs();
@@ -114,10 +115,14 @@ namespace KnxGroupMonitor
             projectTab.Enabled=communicationsTab.Enabled=!busy || Commissioning;
             more.Enabled=!busy;
             downloadMenu.Text=Commissioning?(writing?"下载中":"取消下载"):"下载   ▾";
-            downloadMenu.Enabled=Commissioning?!writing:(!busy && Eligible && Model.VerifiedSource && (!HasSession || connected));
+            bool supported=ProjectDownload || (App!=null && App.Demo!=null && interfaceOk && address=="1.1.1");
+            downloadMenu.Enabled=Commissioning?!writing:(!busy && supported && (!HasSession || connected && !debugging.Closing));
+            if(!busy && App!=null && !supported)downloadMenu.Text="下载未适配";
             downloadMenu.BackColor=downloadMenu.Enabled?accent:Color.FromArgb(218,226,231);
             hints.SetToolTip(downloadMenu,Commissioning?(writing?"正在写入或校验，请保持供电":"可在开始写入前取消"):
-                downloadMenu.Enabled?"选择全部下载或部分下载":"当前仅开放已核对的 PIR 1.1.1 下载。");
+                !supported?"当前应用版本、接口或目标布局未通过核对，不会写入设备。":
+                App!=null && Model.MergedLayout(App)?"下载到 "+CurrentMergedAddress+"，在菜单中可改目标，不分配地址。":
+                App!=null && App.Demo!=null?"打开此产品已验证的下载方案，不写入当前草稿。":"选择全部下载或部分下载");
             debugToggle.Enabled=!busy && !advanced && interfaceOk && (!HasSession || !debugging.Closing);
             debugToggle.Text=!HasSession?"Open":debugging.Closing?"关闭中":connected?"Close":"取消";
             connectionState.Text=Commissioning?"●  正在下载":HasSession?(debugging.Closing?"●  关闭中":connected?"●  "+debugging.Model+" 已连接":"●  连接中"):lastDebugError==null?"●  未连接":"●  "+KitUsbChoice.Summary(lastDebugError);
@@ -132,14 +137,43 @@ namespace KnxGroupMonitor
             fromEts.Enabled=objectsButton.Enabled=review.Enabled=offline;
             toolsMenu.Items[6].Enabled=offline;toolsMenu.Items[6].Text=advanced?"返回功能视图":"高级表格";
             toolsMenu.Items[7].Enabled=offline;toolsMenu.Items[8].Enabled=!HasSession;
+            toolsMenu.Items[9].Enabled=App!=null;
             toolsMenu.Show(more,new Point(more.Width,more.Height),ToolStripDropDownDirection.BelowLeft);
         }
         void ShowPrimaryDownloads(){
             if(!downloadMenu.Enabled)return;
+            if(App!=null && App.Demo!=null){
+                if(Model.Draft.Count!=0 || Model.StagedLinks!=null){
+                    if(MessageBox.Show(this,"本产品当前支持已验证的下载方案。参数草稿与自定义绑定不会写入设备。继续查看方案？",
+                        "下载方案",MessageBoxButtons.YesNo,MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                }
+                if(HasSession){
+                    queuedDemo=App.Demo;
+                    commissionUsb=debugging.PinnedSelector;
+                    reopenMonitor=connected;
+                    debugging.Stop();SetBusy(true,"正在释放通信接口…");
+                }else ShowDemoPlans(App.Demo,configuredUsb);
+                return;
+            }
             var menu=new ContextMenuStrip{Font=Font};
-            menu.Items.Add("全部下载",null,delegate{StartCommission(false);});
-            menu.Items.Add("部分下载",null,delegate{StartCommission(true);});
+            ToolStripTextBox target=null;
+            if(Model.MergedLayout(App)){
+                menu.Items.Add(new ToolStripLabel("目标物理地址（不改址）"));
+                target=new ToolStripTextBox{Text=CurrentMergedAddress,AutoSize=false,Width=155};
+                menu.Items.Add(target);
+                menu.Items.Add(new ToolStripSeparator());
+            }
+            Action<bool> start=partial=>{
+                if(target!=null && !ChooseMergedTarget(target.Text,partial))return;
+                StartCommission(partial);
+            };
+            menu.Items.Add("全部下载",null,delegate{start(false);});
+            menu.Items.Add("部分下载",null,delegate{start(true);});
             menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("识别存储布局…",null,delegate{
+                if(target!=null && !ChooseMergedTarget(target.Text,false))return;
+                InspectLayout();
+            });
             var verify=new ToolStripMenuItem("下载后回读校验"){Checked=verifyDownload,CheckOnClick=true};
             verify.ToolTipText="重启后逐字节比对参数和三张表。未勾选时只检查加载状态、运行状态及 CRC。";
             verify.Click+=delegate{verifyDownload=verify.Checked;status.Text=verifyDownload?"已开启下载后回读校验，本窗口内持续生效。":"已关闭下载后回读校验。";};

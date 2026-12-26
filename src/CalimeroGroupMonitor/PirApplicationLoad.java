@@ -20,7 +20,28 @@ public final class PirApplicationLoad {
     static final HexFormat HEX=HexFormat.of().withUpperCase();
     static final String PARAM_HASH="8C55B1946806E12ED254575E6091C3F2BDA075CF77ECE21A09FFCBF0ADD6CA53";
     static final String TABLE_HASH="C49269D188FB9046081AC14B881B89645806E58CAD17F70F6B62F2B33E5CC0B9";
+    enum Layout {
+        PIR(BASE,APP,"30303030303030303430"),
+        F023(new int[]{0,0x1002,0x105E,0x1114,0x1170},HEX.parseHex("0337F02301"),"30303030303030303330"),
+        F023_V2(new int[]{0,0x1002,0x10B6,0x121C,0x12D0},HEX.parseHex("0337F02302"),"30303030303030303330");
+        final int[] base;
+        final byte[] application;
+        final String order;
+        Layout(int[] base,byte[] application,String order){
+            this.base=base; this.application=application; this.order=order;
+        }
+        int location(int i,int offset,int length){
+            if(this!=PIR){
+                check(i>=1 && i<=4 && offset>=0 && length>0 && length<=12,"F023_RANGE");
+                int end=i==4?base[4]+(this==F023_V2?547:275):base[i+1];
+                check(offset<=end-base[i]-length,"F023_RANGE");
+            }
+            return base[i]+offset;
+        }
+    }
     interface Bus {
+        default Layout layout(){return Layout.PIR;}
+        default int fillByte(){return layout()==Layout.PIR?255:0;}
         byte[] prop(int index,int pid) throws Exception;
         void property(int index,int pid,byte[] data) throws Exception;
         byte[] read(int index,int offset,int length) throws Exception;
@@ -31,7 +52,10 @@ public final class PirApplicationLoad {
     static class LinkBus implements Bus, AutoCloseable {
         final ManagementClient mc;
         Destination d;
-        LinkBus(ManagementClient client) {mc=client;}
+        private final Layout selected;
+        LinkBus(ManagementClient client) {this(client,Layout.PIR);}
+        LinkBus(ManagementClient client,Layout layout) {mc=client;selected=layout;}
+        public Layout layout(){return selected;}
         Destination current(){
             if(d==null)d=mc.createDestination(TARGET,true);
             return d;
@@ -51,11 +75,11 @@ public final class PirApplicationLoad {
         }
         public byte[] read(int i,int off,int size)throws Exception{
             long t=System.nanoTime();
-            try{return mc.readMemory(current(),BASE[i]+off,size);}finally{timing("MEM_READ",i,off,t);}
+            try{return mc.readMemory(current(),layout().location(i,off,size),size);}finally{timing("MEM_READ",i,off,t);}
         }
         public void write(int i,int off,byte[] bytes)throws Exception{
             long t=System.nanoTime();
-            try{mc.writeMemory(current(),BASE[i]+off,bytes);}finally{timing("MEM_WRITE",i,off,t);}
+            try{mc.writeMemory(current(),layout().location(i,off,bytes.length),bytes);}finally{timing("MEM_WRITE",i,off,t);}
         }
         public void pause(int ms)throws InterruptedException{Thread.sleep(ms);}
     }
@@ -81,11 +105,11 @@ public final class PirApplicationLoad {
         int n=0;for(byte b:value)n=(n<<8)|(b&255);return n;
     }
     static void identity(Bus bus)throws Exception{
-        check(number(bus.prop(0,12))==0x337 && HEX.formatHex(bus.prop(0,15)).equals("30303030303030303430")
+        check(number(bus.prop(0,12))==0x337 && HEX.formatHex(bus.prop(0,15)).equals(bus.layout().order)
             && HEX.formatHex(bus.prop(0,78)).equals("0037FFFFFF01") && number(bus.prop(0,54))==0,"WRONG_DEVICE");
-        for(int i=1;i<=4;i++)check(number(bus.prop(i,1))==TYPE[i] && number(bus.prop(i,7))==BASE[i],"LAYOUT "+i);
-        checkOptionalPei(bus);
-        check(Arrays.equals(bus.prop(4,13),APP),"APPLICATION_ID");
+        for(int i=1;i<=4;i++)check(number(bus.prop(i,1))==TYPE[i] && number(bus.prop(i,7))==bus.layout().base[i],"LAYOUT "+i);
+        if(bus.layout()==Layout.PIR)checkOptionalPei(bus);
+        check(Arrays.equals(bus.prop(4,13),bus.layout().application),"APPLICATION_ID");
     }
     static void checkOptionalPei(Bus bus)throws Exception{
         check(number(bus.prop(5,1))==4 && number(bus.prop(5,7))==0,"PEI_PRESENT");
@@ -136,7 +160,7 @@ public final class PirApplicationLoad {
         if(event==3){
             data[1]=11;
             ByteBuffer.wrap(data).putInt(2,length);
-            if(i==4){data[6]=(byte)(initialize?1:0);data[7]=(byte)255;}
+            if(i==4){data[6]=(byte)(initialize?1:0);data[7]=(byte)bus.fillByte();}
         }
         log("EVENT object="+i+" event="+event+" length="+length);
         try {bus.property(i,5,data);}
@@ -218,7 +242,7 @@ public final class PirApplicationLoad {
             checkpoint.run();
             send(bus,i,1,0,2);
             send(bus,i,3,data[i].length,2);
-            check(number(bus.prop(i,7))==BASE[i],"POINTER_CHANGED "+i);
+            check(number(bus.prop(i,7))==bus.layout().base[i],"POINTER_CHANGED "+i);
         }
         for(int i:new int[]{4,3,2,1}){
             byte[] segment=data[i];
@@ -236,8 +260,9 @@ public final class PirApplicationLoad {
                 log("VERIFIED_SEGMENT "+i+" "+segment.length);
             }
         }
-        if(!Arrays.equals(bus.prop(4,13),APP))bus.property(4,13,APP.clone());
-        check(Arrays.equals(bus.prop(4,13),APP),"APP_ID_READBACK");
+        byte[] expectedId=bus.layout().application;
+        if(!Arrays.equals(bus.prop(4,13),expectedId))bus.property(4,13,expectedId.clone());
+        check(Arrays.equals(bus.prop(4,13),expectedId),"APP_ID_READBACK");
         for(int i:new int[]{4,3,2,1}){
             checkpoint.run();
             send(bus,i,2,0,1);

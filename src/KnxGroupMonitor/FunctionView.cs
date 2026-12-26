@@ -191,6 +191,7 @@ namespace KnxGroupMonitor
             return page;
         }
         private string GroupKey(GroupObject co){
+            if(Model.IsDimmer)return DefaultBindings.DimmerFolder(co.Number);
             if(Model.AppId==ChannelTemplate.ApplicationId)return co.Number<=3?"通用":"通道 "+ChannelTemplate.Letter((co.Number-4)/25+1);
             var p=RootPage(co.Page);return p==null?"通用":p.Label;
         }
@@ -221,7 +222,7 @@ namespace KnxGroupMonitor
                 }
                 catch(Exception e){status.Text=e.Message;coBindings=null;coTree.Nodes.Clear();ClearForm();SelectCo(false);return;}
                 deviceName.Text=(Model.Project==null||String.IsNullOrEmpty(Model.Project.Address)?"":Model.Project.Address+"   ")+
-                    (Model.VerifiedSource?"人体移动传感器（PIR）":Model.AppId==ChannelTemplate.ApplicationId?"开关执行器":"通信对象")+"    ·    "+Model.Objects.Count+" CO";
+                    (Model.VerifiedSource?"人体移动传感器（PIR）":Model.CombinedDimmer?"4/8 路调光器":Model.IsDimmer?"四路调光器":Model.AppId==ChannelTemplate.ApplicationId?"开关执行器":"通信对象")+"    ·    "+Model.Objects.Count+" CO";
                 var visible=Model.Pages.Where(p=>p.Visible).GroupBy(p=>p.Id).Select(g=>g.First()).ToList();
                 pageIndex=visible.ToDictionary(p=>p.Id);
                 repaint=reset || pageNodes.Count!=visible.Count || visible.Any(p=>!pageNodes.ContainsKey(p.Id) ||
@@ -292,7 +293,8 @@ namespace KnxGroupMonitor
                         groups.Add(name,node);coNodes.Add(node.Name,node);
                     }
                 };
-                if(Model.AppId!=ChannelTemplate.ApplicationId)
+                if(Model.IsDimmer && Model.Objects.Count==0)group("在「通用」启用通道");
+                if(Model.AppId!=ChannelTemplate.ApplicationId && !Model.IsDimmer)
                     foreach(var top in pageTree.Nodes.Cast<TreeNode>())group(top.Text);
                 foreach(var co in Model.Objects.OrderBy(o=>o.Number)){
                     string name=GroupKey(co);group(name);
@@ -301,6 +303,7 @@ namespace KnxGroupMonitor
                     coNodes[node.Name]=node;
                 }
                 foreach(var node in groups.Values){
+                    if(Model.IsDimmer && node.Nodes.Count==0)continue;
                     node.Text+="   "+node.Nodes.Count;
                     if(!collapsed.Contains(node.Name)||reset)node.Expand();
                 }
@@ -336,7 +339,7 @@ namespace KnxGroupMonitor
             undoFolder.Enabled=coBindings!=null && coBindings.CanUndo;
             fillFolder.Enabled=coBindings!=null && group!=null && group.Nodes.Count>0;
             xmlButton.Enabled=coBindings!=null;
-            hints.SetToolTip(xmlButton,defaults==null?"选择默认组地址 XML":defaults.Name);
+            hints.SetToolTip(xmlButton,defaults==null?"生成、导入或导出预置组地址 XML":defaults.Name);
             fillFolder.ToolTipText=group==null?"":group.Text+"，只补齐未绑定对象。";
             coTitle.Text=valid?"CO "+co.Number+"   ·   "+co.Dpt+"   ·   "+DefaultBindings.Bits(co)+" 位   "+ObjectFlags(co.Flags):"选择通信对象";
             hints.SetToolTip(coTitle,"C 通信   R 读响应   W 接收写   T 主动发送   U 响应更新   I 初始化读");

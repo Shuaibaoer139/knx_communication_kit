@@ -49,12 +49,17 @@ namespace KnxGroupMonitor
             var shell=new TableLayoutPanel{ColumnCount=1,RowCount=6,Padding=new Padding(15),Dock=DockStyle.Fill};
             foreach(int h in new[]{47,48,47,0,42,48})shell.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
             Controls.Add(shell);
-            var top=Row(0,135,130,128);
+            var top=Row(0,124,114,114,114);
             var title=Caption("预置组地址   ·   "+DefaultBindings.Family(links.Model.AppId));
             title.Font=new Font(Font.FontFamily,13,FontStyle.Bold);top.Controls.Add(title);
-            top.Controls.Add(ActionButton(new Button(),"打开 XML…",OpenFile));
-            top.Controls.Add(ActionButton(new Button(),"载入内置表",BuiltIn));
-            top.Controls.Add(ActionButton(save,"另存 XML…",SaveFile));shell.Controls.Add(top);
+            var generate=ActionButton(new Button(),"一键生成",Generate);
+            generate.BackColor=teal;generate.ForeColor=Color.White;
+            top.Controls.Add(generate);
+            top.Controls.Add(ActionButton(new Button(),"导入 XML…",OpenFile));
+            var builtin=ActionButton(new Button(),"内置表",BuiltIn);
+            builtin.Enabled=DefaultBindings.BuiltIn(links.Model.AppId)!=null;
+            top.Controls.Add(builtin);
+            top.Controls.Add(ActionButton(save,"导出 XML…",SaveFile));shell.Controls.Add(top);
             info.Dock=DockStyle.Fill;info.BackColor=Color.White;info.Padding=new Padding(9,0,6,0);
             info.TextAlign=ContentAlignment.MiddleLeft;info.AutoEllipsis=true;shell.Controls.Add(info);
             var filters=Row(192,48,0,145,119,117);
@@ -138,7 +143,7 @@ namespace KnxGroupMonitor
             rendering=true;
             try{
                 grid.Rows.Clear();
-                if(table==null){info.Text="当前应用没有预置表，请打开 XML。";return;}
+                if(table==null){info.Text="点「一键生成」为所有通道和类型分配地址，或直接导入 XML。";return;}
                 string text=search.Text.Trim();
                 string location=selected==null?"":("    /    CO "+selected.Number+"  "+selected.Label+"    "+selected.Dpt+"  "+DefaultBindings.Bits(selected)+" 位");
                 info.Text=table.Name+location;
@@ -153,7 +158,7 @@ namespace KnxGroupMonitor
                     GroupObject obj;int bound;
                     bool current=active.TryGetValue(p.Number,out obj) && table.Find(obj,out bound) && bound==p.Address;
                     var row=new DataGridViewRow{Tag=p,Height=32};
-                    row.CreateCells(grid,p.Number,p.Folder,p.Title,p.Dpt,p.Bits,p.Reference==""?"—":"R-"+p.Reference,ga,
+                    row.CreateCells(grid,p.Number,p.Folder,p.Title,p.Dpt=="RAW"?"未声明":p.Dpt,p.Bits,p.Reference==""?"—":"R-"+p.Reference,ga,
                         current?links.Address(p.Number):"—",current?"当前类型":"备选");
                     if(current)row.Cells[8].Style.ForeColor=teal;
                     rows.Add(row);
@@ -162,10 +167,12 @@ namespace KnxGroupMonitor
             }finally{rendering=false;MarkRows();}
         }
         void MarkRows(){
-            save.Enabled=accept.Enabled=table!=null;
+            accept.Enabled=table!=null;
+            save.Enabled=true;
+            save.Text=table==null?"生成并导出…":"导出 XML…";
             restore.Enabled=edits.Count!=0;
             total.Text=grid.Rows.Count+" 项";
-            if(table==null){note.Text="未加载地址表";return;}
+            if(table==null){note.Text="可直接生成并导出所有 CO 地址，不改动工程绑定。";return;}
             var duplicates=new HashSet<int>(table.Rows.GroupBy(Address).Where(g=>g.Count()>1).Select(g=>g.Key));
             foreach(DataGridViewRow row in grid.Rows){
                 var p=(DefaultBindings.Preset)row.Tag;
@@ -177,7 +184,9 @@ namespace KnxGroupMonitor
                 Error("地址冲突    "+BindingTables.Ga(duplicates.First())+"    "+String.Join(" 和 ",entries.Select(p=>p.Label)));
                 save.Enabled=accept.Enabled=false;
             }else{
-                note.ForeColor=teal;note.Text="全表 "+table.Rows.Count+" 项    ·    已改 "+edits.Count+" 项    ·    校验通过";
+                note.ForeColor=teal;int raw=table.Rows.Count(p=>p.Dpt=="RAW");
+                note.Text="全表 "+table.Rows.Count+" 项    ·    已改 "+edits.Count+" 项    ·    "+
+                    (raw==0?"校验通过":raw+" 项无 DPT，仅预留地址，不能自动写值");
             }
         }
         void UndoRow(){
@@ -185,10 +194,16 @@ namespace KnxGroupMonitor
             var p=(DefaultBindings.Preset)grid.CurrentRow.Tag;
             edits.Remove(p.Key);RefreshRows();
         }
+        void Generate(){
+            if(!grid.EndEdit())return;
+            var next=DefaultBindings.Generate(links,table==null?null:table.Edit(edits));
+            onlySelected.Checked=false;SetTable(next);
+        }
         void OpenFile(){
-            using(var dlg=new OpenFileDialog{Filter="默认组地址 XML|*.xml"}){
+            using(var dlg=new OpenFileDialog{Filter="预置表或 ETS 组地址 XML|*.xml"}){
                 if(dlg.ShowDialog(this)!=DialogResult.OK)return;
-                var next=DefaultBindings.Read(dlg.FileName,links.Model.AppId);if(ConfirmDiscard())SetTable(next);
+                var next=DefaultBindings.Import(dlg.FileName,links.Model);
+                if(ConfirmDiscard()){onlySelected.Checked=false;SetTable(next);}
             }
         }
         void BuiltIn(){
@@ -198,8 +213,10 @@ namespace KnxGroupMonitor
             if(ConfirmDiscard())SetTable(next);
         }
         void SaveFile(){
+            if(table==null)Generate();
+            if(table==null || !save.Enabled)return;
             var result=table.Edit(edits);
-            using(var dlg=new SaveFileDialog{Filter="预置组地址|*.xml",FileName="custom-bindings.xml",DefaultExt="xml"}){
+            using(var dlg=new SaveFileDialog{Filter="预置组地址|*.xml",FileName=DefaultBindings.Family(links.Model.AppId)+"-bindings.xml",DefaultExt="xml"}){
                 if(dlg.ShowDialog(this)!=DialogResult.OK)return;
                 result.SaveCopy(dlg.FileName);
                 note.Text="已另存 "+dlg.FileName+"。要在本地工程中使用，请点「应用到本地工程」。";

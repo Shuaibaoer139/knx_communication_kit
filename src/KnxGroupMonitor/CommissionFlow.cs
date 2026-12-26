@@ -11,6 +11,40 @@ namespace KnxGroupMonitor
 {
     internal sealed partial class ParameterEditor
     {
+        DemoProduct queuedDemo;
+        void ShowDemoPlans(DemoProduct product,string usb){
+            using(var w=new DemoWindow(java,cp,address,configuredTool,usb,product))w.ShowDialog(this);
+        }
+        bool ProjectDownload {
+            get{return App!=null && (Eligible && Model.VerifiedSource || interfaceOk && Model.MergedLayout(App) ||
+                (interfaceOk && address=="1.1.1" && Model.IsDimmer &&
+                 (Model.Project==null || String.IsNullOrEmpty(Model.Project.Address) || Model.Project.Address==address)));}
+        }
+        string mergedAddress;
+        string CurrentMergedAddress {
+            get {
+                if(Model.Project!=null && !String.IsNullOrEmpty(Model.Project.Address))return Model.Project.Address;
+                return mergedAddress??address;
+            }
+        }
+        bool ChooseMergedTarget(string text,bool partial){
+            string value=text.Trim();
+            if(!SystemBDefinition.ValidTarget(value,configuredTool)){
+                status.Text="请输入有效的目标物理地址，例如 1.1.2，不能与接口地址相同。";return false;
+            }
+            if(Model.Project!=null && !String.IsNullOrEmpty(Model.Project.Address) && Model.Project.Address!=value){
+                status.Text="目标与工程实例地址不一致。";return false;
+            }
+            if(partial && (Model.MergedIdentity==null || !Model.MergedIdentity.StartsWith(value+"|"))){
+                status.Text="此目标缺少已确认的配置，请先使用全部下载。";return false;
+            }
+            mergedAddress=value;
+            if(instance.SelectedIndex==0 && !Object.Equals(instance.Items[0],"产品默认配置 · 目标 "+value)){
+                loadingInstance=true;
+                try{instance.Items[0]="产品默认配置 · 目标 "+value;}finally{loadingInstance=false;}
+            }
+            return true;
+        }
         bool? queuedCommission;
         bool queuedCancel;
         string commissionPrefix;
@@ -20,11 +54,11 @@ namespace KnxGroupMonitor
         bool FromDatabase {get{return Model.Downloaded==null && !(Full && tables!=null) && (Model.Project==null || Model.Project.Store==null);}}
         const string NeedsBaseline="还没有可核对的下载记录。请先全部下载，或在「···」中完整读取设备，再进行部分下载。";
         void StartCommission(bool partial){
-            if(busy || Commissioning || !Eligible || !Model.VerifiedSource)return;
+            if(busy || Commissioning || !ProjectDownload)return;
             if(coBindings!=null && coBindings.Hidden(false).Length!=0){
                 status.Text="请先核对已隐藏的通信对象和绑定。";ReviewHidden();return;
             }
-            if(partial && FromDatabase){status.Text=NeedsBaseline;return;}
+            if(partial && FromDatabase && !Model.IsDimmer){status.Text=NeedsBaseline;return;}
             string sourceText=Model.Downloaded!=null?"上次下载配置与当前草稿":Full && tables!=null?"本次已核对的配置与当前草稿":FromDatabase?
                 "产品默认值、当前参数和绑定。将覆盖设备上的原配置。":"ETS 下载记录与当前草稿";
             sourceText+=verifyDownload?"    ·    下载后回读校验":"    ·    仅状态和 CRC 确认";
@@ -33,12 +67,34 @@ namespace KnxGroupMonitor
                 (partial?"\r\n\r\n核对设备校验记录，只写变化的块，不修改地址。":
                 "\r\n\r\n匹配时自动确认编程模式。若 1.1.1 没有响应，请按目标 PIR 的编程键。核对通过后会将该设备改为 1.1.1 并继续下载。")+
                 "\r\n\r\n请确认线路只接这台测试 PIR，且可用 ETS 恢复。设备序列号全为 FF，无法区分两台同型号设备。下载不备份旧配置。开始写入后不能取消，请保持供电。";
+            if(Model.MergedLayout(App)){
+                if(!ChooseMergedTarget(CurrentMergedAddress,partial))return;
+                string selected;
+                try{
+                    var candidate=CompileCommission(partial);
+                    selected=LoadRecipe.Select(candidate,partial);
+                    App.Recipe.Commands(App,candidate,partial);
+                }catch(Exception ex){status.Text=ex.GetBaseException().Message;return;}
+                body=App.Name+"    ·    "+App.Id+"    ·    目标 "+CurrentMergedAddress+"\r\n"+
+                    "本次流程："+LoadRecipe.Label(selected)+(selected=="none"?"，仅核对设备，不写入或重启。":"，不会改址、配对或改写出厂信息。")+"\r\n"+
+                    (partial?"先比对上次设备身份和四段校验记录。":"全部下载会覆盖原配置和绑定，请确认目标及可恢复性。")+
+                    (verifyDownload?"下载后逐字节回读。":"下载后检查运行状态和 CRC。");
+            }else if(Model.IsDimmer){
+                if(partial && Model.Downloaded==null){status.Text="请先在本窗口完成一次全部下载，再使用部分下载。";return;}
+                var channelCount=Model.Fields.FirstOrDefault(x=>x.Visible && x.Definition.Key=="P-409");
+                string channels=Model.CombinedDimmer && channelCount!=null && channelCount.Value=="3"?"八路":"四路";
+                body=channels+" 1–10 V 调光器    ·    0337 / F023 / "+(Model.CombinedDimmer?"02":"01")+"    ·    目标 1.1.1\r\n"+
+                    "参数 "+(Model.CombinedDimmer?547:275)+" 字节    ·    "+Model.Objects.Count+" 个当前对象    ·    "+Model.Draft.Count+" 项修改\r\n"+
+                    (partial?"核对上次下载的四段校验记录，仅更新变化部分。":"全部下载将替换现场配置和绑定，先核对身份和编程状态。")+
+                    (verifyDownload?"下载后逐字节校验。":"检查加载状态、运行状态和 CRC。")+
+                    "\r\n仅用于独立台架验证。请确认只有这台设备且可恢复，下载不会分配或修改物理地址。";
+            }
             if(MessageBox.Show(this,body,partial?"确认部分下载":"确认全部下载",MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             BeginCommission(partial);
         }
         void BeginCommission(bool partial){
-            if(busy || Commissioning || !Eligible || !Model.VerifiedSource)return;
+            if(busy || Commissioning || !ProjectDownload)return;
             if(partial && FromDatabase){status.Text=NeedsBaseline;return;}
             reopenMonitor=HasSession && connected;
             commissionUsb=HasSession?debugging.PinnedSelector:configuredUsb;
@@ -62,6 +118,12 @@ namespace KnxGroupMonitor
             }
         }
         void ResumeAfterRelease(){
+            if(queuedDemo!=null){
+                var product=queuedDemo;queuedDemo=null;
+                try{if(lastDebugError==null)ShowDemoPlans(product,commissionUsb);}
+                finally{EndCommission(lastDebugError??"已返回工程，草稿保持不变。");}
+                return;
+            }
             if(!queuedCommission.HasValue)return;
             bool? partial=queuedCancel?(bool?)null:queuedCommission.Value;queuedCancel=false;
             queuedCommission=null;
@@ -82,6 +144,10 @@ namespace KnxGroupMonitor
             }catch(Exception e){status.Text=e.Message;}
         }
         static string CommissionError(string error){
+            if(error.Contains("PROCEDURE"))return "设备加载流程与本次配置不匹配，已停止。";
+            if(error.Contains("MODE_ACTIVE"))return "请退出目标设备的编程模式后重试。";
+            if(error.Contains("F023"))return "调光器配置或设备布局不符，请核对 F023 应用版本和日志。";
+            if(error.Contains("DISCONNECT_UNCONFIRMED") || error.Contains("DISCONNECT_NEGATIVE"))return "GVS 未确认断开管理连接，已停止。请核对设备状态和日志。";
             if(error.Contains("READ_TIMEOUT_PROFILE"))return "1.1.1 设备身份复核超时，已重试一次，未写入应用。";
             if(error.Contains("READ_TIMEOUT_MODE"))return "读取编程状态超时，已重试一次，请核对设备。";
             if(error.Contains("KNXTimeoutException") || error.Contains("KNXDisconnectException"))return "等待设备响应超时或通信中断，请核对总线与设备。";
@@ -101,6 +167,8 @@ namespace KnxGroupMonitor
             return "未确认下载结果，请保留日志并检查设备。";
         }
         ApplicationImage CompileCommission(bool partial){
+            if(Model.MergedLayout(App))return Model.MergedImage(App,partial);
+            if(Model.IsDimmer)return Model.DimmerImage(App,partial);
             // Never fetch a full image implicitly. The ETS record contains PAR and COT only.
             if(Full && tables!=null)return ApplicationImage.Compose(App,sample,tables,false);
             if(Model.Downloaded!=null)return ApplicationImage.Compose(App,Model.Downloaded.Parameters,Model.Downloaded.Tables,false);
@@ -157,13 +225,23 @@ namespace KnxGroupMonitor
             catch(Exception ex){EndCommission(ex.Message);return;}
             string prefix=Path.Combine(folder,DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
             ApplicationImage image;
+            string flowLabel=null;
             try{
                 image=CompileCommission(partial);
+                if(partial && Model.MergedLayout(App) && String.IsNullOrEmpty(Model.MergedIdentity))
+                    throw new InvalidDataException("请先对本设备执行全部下载。");
                 if(partial)image.Original.Save(Path.Combine(prefix+".plan","expected"));
+                if(partial && Model.MergedLayout(App))File.WriteAllText(Path.Combine(prefix+".plan","expected","identity.txt"),Model.MergedIdentity);
+                string procedure=Model.MergedLayout(App)?App.Recipe.Commands(App,image,partial):null;
+                if(procedure!=null)flowLabel=LoadRecipe.Label(LoadRecipe.Select(image,partial));
                 image.Save(Path.Combine(prefix+".plan","target"));
+                if(procedure!=null)File.WriteAllText(Path.Combine(prefix+".plan","procedure.txt"),procedure,new UTF8Encoding(false));
             }catch(Exception ex){EndCommission(ex.GetBaseException().Message);return;}
             commissionPrefix=prefix;writing=false;
             bool verify=verifyDownload;
+            bool dimmer=Model.IsDimmer,merged=Model.MergedLayout(App);
+            string target=merged?CurrentMergedAddress:"1.1.1";
+            if(merged && !ChooseMergedTarget(target,partial)){EndCommission(status.Text);return;}
             lastDebugError=null;debugScope.SelectedIndex=3;FilterFrames();
             SetBusy(true,"正在连接接口…");
             commissionClock.Restart();commissionTimer.Start();
@@ -171,7 +249,7 @@ namespace KnxGroupMonitor
             var worker=new BackgroundWorker{WorkerReportsProgress=true};
             string error=null,verifiedProfile=null;bool moved=false,started=false,done=false,unchanged=false,modePending=false;
             worker.DoWork+=delegate(object sender,DoWorkEventArgs e){
-                var psi=new ProcessStartInfo(java,"-cp \""+cp+"\" PirCommission "+(partial?"partial":"full")+" 1.1.1 \""+prefix+"\""+(verify?" --verify":"")){
+                var psi=new ProcessStartInfo(java,"-cp \""+cp+"\" "+(merged?"MergedCommission ":"PirCommission ")+(dimmer?"f023-":"")+(partial?"partial":"full")+" "+target+" \""+prefix+"\""+(verify?" --verify":"")){
                     CreateNoWindow=true,UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true};
                 psi.EnvironmentVariables[KitUsbChoice.Variable]=commissionUsb;
                 using(var log=new StreamWriter(prefix+".log",false,new UTF8Encoding(false)))
@@ -214,9 +292,9 @@ namespace KnxGroupMonitor
                         string expected=(done?(verify?"VERIFIED ":"COMMITTED "):"NO_CHANGE ")+ApplicationImage.Digest(image.Parameters)+" "+ApplicationImage.Digest(image.Tables);
                         if(File.ReadAllText(receipt).Trim()!=expected){
                             error="下载结果和目标摘要不一致。";done=unchanged=false;
-                        }else if(verify){
+                        }else if(verify || merged){
                             verifiedProfile=File.ReadAllText(Path.Combine(prefix,"verified.identity")).Trim();
-                            if(!verifiedProfile.StartsWith("1.1.1|07B0|0337|0|")){
+                            if(!verifiedProfile.StartsWith(merged?target+"|07B0|008500B310|":"1.1.1|07B0|0337|0|")){
                                 error="设备回读身份不符。";done=unchanged=false;
                             }
                         }
@@ -238,13 +316,15 @@ namespace KnxGroupMonitor
                     e.Error!=null?e.Error.GetBaseException().Message:error??
                     (File.Exists(prefix+".cancel")?"已取消下载。":"下载未完成。");
                 message+="    用时 "+commissionClock.Elapsed.ToString(@"mm\:ss");
+                if(merged && passed && !unchanged)message="["+flowLabel+"]  "+message;
                 if(moved)message+="    已尝试改址，请以回读结果为准。";
                 if(modePending)message+="    请检查编程模式。";
                 if(started && !passed)message+="    应用状态未确认。请检查设备，必要时用 ETS 恢复。";
                 if(passed || started || moved){
                     Model.Downloaded=null;sample=null;profile=null;previous=null;tables=null;choice.SelectedIndex=-1;
+                    if(merged)Model.MergedIdentity=passed?verifiedProfile:null;
                     if(passed){
-                        if(verify){sample=image.Parameters;tables=image.Tables;profile=verifiedProfile;}
+                        if(verify && !dimmer && !merged){sample=image.Parameters;tables=image.Tables;profile=verifiedProfile;}
                         else Model.Downloaded=new ApplicationImage{Parameters=image.Parameters,Tables=image.Tables};
                         Model.Draft.Clear();Model.UndoSnapshot=null;
                     }
@@ -255,6 +335,8 @@ namespace KnxGroupMonitor
             worker.RunWorkerAsync();
         }
         static string CommissionStep(string s){
+            if(s.StartsWith("COMMISSION|PROCEDURE|"))return "自动选择加载流程 · "+LoadRecipe.Label(s.Split('|')[2]);
+            if(s.StartsWith("COMMISSION|TARGET|"))return "正在核对 "+s.Split('|')[2]+" 的厂商、硬件、应用和存储布局";
             if(s=="COMMISSION|WAIT_KEY")return "请按目标 PIR 的编程键。正在等待唯一设备…";
             if(s=="COMMISSION|RELEASE_KEY")return "已有其他地址处于编程模式，请先退出，等待提示后重新按目标设备的编程键。";
             if(s=="COMMISSION|OCCUPIED_WAIT")return "1.1.1 身份不符，请核对地址并按目标 PIR 编程键。不会覆盖占用地址。";

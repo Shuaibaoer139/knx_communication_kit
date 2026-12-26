@@ -18,7 +18,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $config = Get-Content -LiteralPath (Join-Path $root "runtime.config.json") -Raw -Encoding UTF8 |
     ConvertFrom-Json
 $build = Join-Path $root "build"
-if ($Preview) { $build = Join-Path $build "preview\partial-batch" }
+if ($Preview) { $build = Join-Path $build "preview\project-profiles" }
 $exe = Join-Path $build "KnxGroupMonitor.exe"
 if ($Rebuild -or -not (Test-Path -LiteralPath $exe)) {
     & (Join-Path $PSScriptRoot "build.ps1") -Preview:$Preview | Out-Host

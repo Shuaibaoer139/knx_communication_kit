@@ -17,6 +17,7 @@ namespace KnxGroupMonitor
         public readonly ParameterCatalog Catalog = new ParameterCatalog();
         public readonly DynamicModel Model = new DynamicModel();
         public string SourceFile;
+        internal DemoProduct Demo;
         internal readonly LoadRecipe Recipe = new LoadRecipe();
         public override string ToString() { return Name + "   ·   " + Id; }
         public int Parameters, Objects, Procedures;
@@ -66,10 +67,14 @@ namespace KnxGroupMonitor
                         bool topology = Regex.IsMatch(path, @"^P-[^/]+/[0-9]+\.XML$");
                         if (!topology && !Regex.IsMatch(path, @"^M-[^/]+/(HARDWARE|M-[^/]+_A-[^/]+)\.XML$"))
                             continue;
-                        if (entry.Length > Limit || entry.Length > remaining)
+                        // Two verified RS485/232 applications are ~63 MiB after extraction.
+                        long maximum=Limit;
+                        if(!topology && entry.Length>Limit && entry.Length<=2*Limit &&
+                            DemoProduct.MatchProject(file)!=null)maximum=2*Limit;
+                        if (entry.Length > maximum || entry.Length > remaining)
                             throw new InvalidDataException("待分析 XML 超过限制（单文件 32 MiB，累计 128 MiB）。");
                         remaining -= entry.Length;
-                        using (Stream stream = entry.Open()) result.ParseAndIdentify(stream, topology);
+                        using (Stream stream = entry.Open()) result.ParseAndIdentify(stream, topology,maximum);
                     }
                 }
             }
@@ -77,24 +82,24 @@ namespace KnxGroupMonitor
             return result;
         }
 
-        private void ParseAndIdentify(Stream stream, bool topology)
+        private void ParseAndIdentify(Stream stream, bool topology,long maximum=Limit)
         {
             if (topology) { Parse(stream,true); return; }
             int first=Applications.Count;
             using (var sha=System.Security.Cryptography.SHA256.Create())
             using (var digest=new System.Security.Cryptography.CryptoStream(stream,sha,System.Security.Cryptography.CryptoStreamMode.Read))
             {
-                Parse(digest,false);
+                Parse(digest,false,maximum);
                 string hash=BitConverter.ToString(sha.Hash).Replace("-","").ToLowerInvariant();
                 for(int i=first;i<Applications.Count;i++) Applications[i].Model.SourceHash=hash;
             }
         }
 
-        private void Parse(Stream stream, bool topology)
+        private void Parse(Stream stream, bool topology,long maximum=Limit)
         {
             XmlReaderSettings settings = new XmlReaderSettings {
                 DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null,
-                MaxCharactersInDocument = Limit, IgnoreWhitespace = true
+                MaxCharactersInDocument = maximum, IgnoreWhitespace = true
             };
             using (XmlReader xml = XmlReader.Create(stream, settings))
             {
